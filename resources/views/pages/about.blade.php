@@ -80,8 +80,8 @@ z uzgodnionym transportem.</p></article>
     <div id="outside-panel" role="tabpanel" @if($hasIn) aria-labelledby="view-outside" @endif
          data-kind="{{ $outSpins ? 'frames' : 'static' }}"
          @if($outSpins) data-frames='@json($sc['exterior']['urls'])' data-sprites='@json($sc['exterior']['sprites'])' @endif>
-     @if($sc['poster'])<img class="viewer-poster" src="{{ $sc['poster'] }}" alt="{{ $sc['name'] }}, zdjęcie z ogłoszenia" draggable="false" loading="lazy" decoding="async">@endif
-     @if($outSpins)<canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° nadwozia z ogłoszenia"></canvas>@endif
+     @if($sc['poster'])<img class="viewer-poster" src="{{ $sc['poster'] }}" alt="{{ $sc['name'] }}, zdjęcie samochodu" draggable="false" loading="lazy" decoding="async">@endif
+     @if($outSpins)<canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° nadwozia"></canvas>@endif
     </div>
     @endif
     @if($hasIn)
@@ -89,7 +89,7 @@ z uzgodnionym transportem.</p></article>
          data-kind="{{ $sc['interior']['type'] }}"
          @if($sc['interior']['type'] === 'frames') data-frames='@json($sc['interior']['urls'])' data-sprites='@json($sc['interior']['sprites'])' @endif>
      @if($sc['interior']['type'] === 'frames')
-      <canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° wnętrza z ogłoszenia"></canvas>
+      <canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° wnętrza"></canvas>
      @else
       <div class="pano-host" data-pano-src="{{ $sc['interior']['src'] }}" role="img" aria-label="Panorama 360 stopni wnętrza {{ $sc['name'] }}"></div><span class="pano-loading" role="status">Wczytuję wnętrze…</span>
      @endif
@@ -98,7 +98,7 @@ z uzgodnionym transportem.</p></article>
     <span class="viewer-badge">360°</span>
     <div class="viewer-controls"><button type="button" data-rotate="-1" aria-label="Obróć widok w lewo">←</button><span data-viewer-hint>Przeciągnij, aby obrócić auto</span><button type="button" data-rotate="1" aria-label="Obróć widok w prawo">→</button></div>
    </div>
-   <div class="viewer-caption"><span>Rzeczywiste zdjęcia z ogłoszenia</span><span>{{ $sc['name'] }}</span></div>
+   <div class="viewer-caption"><span>{{ !empty($sc['own360']) ? 'Rzeczywiste zdjęcia samochodu' : 'Rzeczywiste zdjęcia z ogłoszenia' }}</span><span>{{ $sc['name360'] ?? $sc['name'] }}</span></div>
   </div>
   <div class="explore-copy"><div class="eyebrow">PREZENTACJE 360°</div><h2>Obejrzyj auto dookoła.<br>Zajrzyj do środka.</h2><p>Na CertiCars możesz oglądać samochody w 360° — z zewnątrz i we wnętrzu. Przyjrzyj się nadwoziu, rozejrzyj po kabinie i poznaj więcej szczegółów jeszcze przed wizytą.</p><a class="text-link" href="{{ route('catalog') }}">Zobacz auta w ofercie <x-icon name="arrow-right" size="16"/></a></div>
  </div>
@@ -372,7 +372,8 @@ Pomożemy sprawdzić dostępne możliwości.</p></div><div class="contact-action
    type: 'pano', load: load, draw: function(){},
    run: function(on){ want = on; apply(); },
    turn: function(dir){ if(viewer && loaded) viewer.setYaw(viewer.getYaw() + dir * 20, 500); },
-   stopNow: function(){ if(viewer && loaded){ viewer.stopAutoRotate(); running = false; } }
+   stopNow: function(){ if(viewer && loaded){ viewer.stopAutoRotate(); running = false; } },
+   resize: function(){ if(viewer){ try { viewer.resize(); } catch(e){} } }
   };
  }
 
@@ -436,10 +437,13 @@ Pomożemy sprawdzić dostępne możliwości.</p></div><div class="contact-action
  tabs($('.viewer-tabs'), function(button){
   view = button.id === 'view-inside' ? 'inside' : 'outside';
   var p = active();
-  if(p){ p.load(); p.draw(); }
+  if(p){ p.load(); p.draw(); if(p.resize) p.resize(); }
   updateChrome();
   sync();
  });
+ // Wnętrze (i reszta widoków) wczytuje się razem ze stroną, a nie dopiero po kliknięciu „Wnętrze” (prośba klienta 5.12.2026).
+ function preloadAll(){ Object.keys(players).forEach(function(k){ players[k].load(); }); }
+ if(document.readyState === 'complete') preloadAll(); else window.addEventListener('load', preloadAll);
  updateChrome();
 
  function rotate(dir){

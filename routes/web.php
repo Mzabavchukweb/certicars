@@ -39,6 +39,7 @@ Route::get('/polityka-prywatnosci', [PageController::class, 'privacy'])->name('p
 Route::get('/regulamin', [PageController::class, 'terms'])->name('terms');
 Route::get('/pliki-cookies', [PageController::class, 'cookies'])->name('cookies');
 Route::post('/zapytanie', [InquiryController::class, 'store'])->middleware('throttle:10,1')->name('inquiry.store');
+Route::get('/pano/prezentacja', [PanoramaController::class, 'showcase'])->name('panorama.showcase');
 Route::get('/pano/{carImage}', [PanoramaController::class, 'stream'])->name('panorama.stream');
 Route::get('/obserwowane', [FavoritesController::class, 'index'])->name('favorites');
 // Zdarzenia z przeglądarki (sendBeacon). Throttle bo endpoint jest publiczny.
@@ -79,6 +80,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('uploads/temp', [AdminCarController::class, 'uploadTemp'])->name('admin.uploads.temp');
     // Duze pliki (filmy 360, panoramy) w czesciach po 5 MB — odporne na zrywanie laczy.
     Route::post('uploads/chunk', [AdminCarController::class, 'uploadChunk'])->name('admin.uploads.chunk');
+    // Prezentacja 360° na „O nas” i „CertiCheck”, wgrywana osobno (5.12.2026)
+    Route::get('prezentacja-360', [\App\Http\Controllers\Admin\ShowcaseController::class, 'index'])->name('admin.showcase.index');
+    Route::get('prezentacja-360/stan', [\App\Http\Controllers\Admin\ShowcaseController::class, 'status'])->name('admin.showcase.status');
+    Route::post('prezentacja-360/plik', [\App\Http\Controllers\Admin\ShowcaseController::class, 'attach'])->name('admin.showcase.attach');
+    Route::post('prezentacja-360/podpis', [\App\Http\Controllers\Admin\ShowcaseController::class, 'label'])->name('admin.showcase.label');
+    Route::post('prezentacja-360/usun', [\App\Http\Controllers\Admin\ShowcaseController::class, 'clear'])->name('admin.showcase.clear');
     Route::post('cars/{car}/attach-media', [AdminCarController::class, 'attachMedia'])->name('admin.cars.attach-media');
     Route::get('cars/{car}/pdf', [BrochurePdfController::class, 'download'])->name('admin.cars.pdf');
     // Synchronously regenerate one car's cached brochure. Admin waits.

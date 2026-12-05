@@ -302,8 +302,8 @@
    <div id="cc-panel-outside" class="cc-panel" role="tabpanel" aria-labelledby="cc-tab-outside" @if($first !== 'outside') hidden @endif>
     <div class="viewer-stage" data-cc-stage aria-label="Interaktywna prezentacja {{ $sc['name'] }}">
      <div class="cc-media" data-kind="{{ $outSpins ? 'frames' : 'static' }}" @if($outSpins) data-frames='@json($sc['exterior']['urls'])' data-sprites='@json($sc['exterior']['sprites'])' @endif>
-      @if($sc['poster'])<img class="viewer-poster" src="{{ $sc['poster'] }}" alt="{{ $sc['name'] }}, zdjęcie z ogłoszenia" draggable="false" loading="lazy" decoding="async">@endif
-      @if($outSpins)<canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° nadwozia z ogłoszenia"></canvas>@endif
+      @if($sc['poster'])<img class="viewer-poster" src="{{ $sc['poster'] }}" alt="{{ $sc['name'] }}, zdjęcie samochodu" draggable="false" loading="lazy" decoding="async">@endif
+      @if($outSpins)<canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° nadwozia"></canvas>@endif
      </div>
      @if($outSpins)
      <span class="viewer-badge">360°</span>
@@ -314,7 +314,7 @@
      <span class="cc-over">{{ $outSpins ? '360° nadwozia' : 'Nadwozie' }}</span>
      <h3>Obejrzyj auto<br>z każdej strony.</h3>
      <p>@if($outSpins)Przeciągnij zdjęcie lub użyj strzałek. Zatrzymaj widok tam, gdzie chcesz przyjrzeć się detalom.@else Zdjęcie nadwozia z ogłoszenia tego samochodu.@endif</p>
-     <div class="cc-point"><x-icon name="camera" size="20"/><div><strong>Rzeczywiste zdjęcia</strong><span>@if($outSpins)Pełny obrót tego samego samochodu.@else Zdjęcie z ogłoszenia, bez retuszu.@endif</span></div></div>
+     <div class="cc-point"><x-icon name="camera" size="20"/><div><strong>Rzeczywiste zdjęcia</strong><span>@if($outSpins){{ !empty($sc['own360']) ? 'Pełny obrót samochodu, krok po kroku.' : 'Pełny obrót tego samego samochodu.' }}@else Zdjęcie z ogłoszenia, bez retuszu.@endif</span></div></div>
      @if($dmg)<p class="cc-tip">Zauważone rysy i otarcia pokazujemy osobno w zakładce „Stan i ślady”.</p>@endif
      @if(count($tabs) > 1)<button class="cc-next" type="button" data-open-tab="{{ $nextTab('outside') }}">{{ $nextLabel[$nextTab('outside')] }} <x-icon name="arrow-right" size="16"/></button>@endif
     </aside>
@@ -326,7 +326,7 @@
     <div class="viewer-stage" data-cc-stage aria-label="Wnętrze {{ $sc['name'] }} w 360°">
      <div class="cc-media" data-kind="{{ $sc['interior']['type'] }}" @if($sc['interior']['type'] === 'frames') data-frames='@json($sc['interior']['urls'])' data-sprites='@json($sc['interior']['sprites'])' @endif>
       @if($sc['interior']['type'] === 'frames')
-       <canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° wnętrza z ogłoszenia"></canvas>
+       <canvas role="img" aria-label="{{ $sc['name'] }}: widok 360° wnętrza"></canvas>
       @else
        <div class="pano-host" data-pano-src="{{ $sc['interior']['src'] }}" role="img" aria-label="Panorama 360 stopni wnętrza {{ $sc['name'] }}"></div><span class="pano-loading" role="status">Wczytuję wnętrze…</span>
       @endif
@@ -571,7 +571,8 @@
   return { type: 'pano', load: load, draw: function(){},
    run: function(on){ want = on; apply(); },
    turn: function(dir){ if(viewer && loaded) viewer.setYaw(viewer.getYaw() + dir * 20, 500); },
-   stopNow: function(){ if(viewer && loaded){ viewer.stopAutoRotate(); running = false; } } };
+   stopNow: function(){ if(viewer && loaded){ viewer.stopAutoRotate(); running = false; } },
+   resize: function(){ if(viewer){ try { viewer.resize(); } catch(e){} } } };
  }
 
  // Każda scena 360° ma jeden odtwarzacz; obraca się tylko scena z otwartej zakładki, gdy jest na ekranie.
@@ -647,6 +648,9 @@
   if(window.ResizeObserver) new ResizeObserver(function(){ p.draw(); }).observe(stage);
  });
  document.addEventListener('visibilitychange', sync);
+ // Wszystkie widoki 360° (także wnętrze w ukrytej zakładce) wczytują się razem ze stroną (prośba klienta 5.12.2026).
+ function preloadAll(){ stages.forEach(function(s){ if(s.player) s.player.load(); }); }
+ if(document.readyState === 'complete') preloadAll(); else window.addEventListener('load', preloadAll);
 
  /* ---------- Zakładki raportu ---------- */
  var tabs = [].slice.call(root.querySelectorAll('.cc-tabs [role=tab]'));
@@ -658,7 +662,7 @@
   });
   if(focus) button.focus();
   button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  stages.forEach(function(s){ if(shown(s) && s.player){ s.player.load(); s.player.draw(); } });
+  stages.forEach(function(s){ if(shown(s) && s.player){ s.player.load(); s.player.draw(); if(s.player.resize) s.player.resize(); } });
   sync();
  }
  tabs.forEach(function(button, index){

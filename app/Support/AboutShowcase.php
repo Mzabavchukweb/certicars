@@ -71,6 +71,21 @@ class AboutShowcase
         $primary = $gallery->firstWhere('is_primary', true) ?? $gallery->first();
         $poster  = $primary && $primary->path ? $primary->url : null;
 
+        // Widok 360° wgrany osobno w panelu (Admin → Prezentacja 360°) ma pierwszeństwo przed ogłoszeniem.
+        // Puste pola prezentacji = 360° z ogłoszenia jak dotąd.
+        $wlasne = false;
+        if ($own = \App\Models\Showcase360::current()) {
+            if ($ext = $own->frames('exterior')) {
+                $wlasne   = true;
+                $exterior = $ext;
+                $poster   = $own->poster() ?? $poster;
+            }
+            if ($int = $own->interior()) {
+                $wlasne   = true;
+                $interior = $int;
+            }
+        }
+
         $check = $car->has_certicheck ? [
             'paint'   => self::paint($car),
             'tires'   => self::tires($car),
@@ -89,6 +104,9 @@ class AboutShowcase
             'interior' => $interior,
             'poster'   => $poster,
             'check'    => $check,
+            // 360° z „Prezentacji 360°” (nie z ogłoszenia): podpis z panelu zamiast nazwy auta z ogłoszenia
+            'own360'   => $wlasne,
+            'name360'  => $wlasne ? trim((string) ($own->label ?? '')) : $name,
         ];
     }
 

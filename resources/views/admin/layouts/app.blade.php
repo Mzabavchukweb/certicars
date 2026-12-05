@@ -283,6 +283,7 @@
             <div class="section-lbl">Zarządzanie</div>
             <a href="{{ route('admin.cars.index') }}" class="{{ request()->routeIs('admin.cars.*')?'active':'' }}"><i data-lucide="car"></i> Samochody</a>
             <a href="{{ route('admin.brands.index') }}" class="{{ request()->routeIs('admin.brands.*')?'active':'' }}"><i data-lucide="tag"></i> Marki</a>
+            <a href="{{ route('admin.showcase.index') }}" class="{{ request()->routeIs('admin.showcase.*')?'active':'' }}"><i data-lucide="rotate-3d"></i> Prezentacja 360°</a>
             @php try { $errCount24 = \App\Models\ErrorLog::where('created_at', '>=', now()->subDay())->count(); } catch (\Throwable $e) { $errCount24 = 0; } @endphp
             <a href="{{ route('admin.errors.index') }}" class="{{ request()->routeIs('admin.errors.*')?'active':'' }}"><i data-lucide="triangle-alert"></i> Rejestr błędów @if($errCount24)<span class="badge" style="background:#ef4444">{{ $errCount24 }}</span>@endif</a>
             <a href="{{ route('admin.mail.index') }}" class="{{ request()->routeIs('admin.mail.*')?'active':'' }}"><i data-lucide="mail-check"></i> Poczta</a>

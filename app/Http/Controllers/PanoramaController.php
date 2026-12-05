@@ -8,7 +8,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PanoramaController extends Controller
 {
-    public function stream(CarImage $carImage): StreamedResponse
+    /** Panorama wnętrza z „Prezentacji 360°” (O nas, CertiCheck). */
+    public function showcase()
+    {
+        $path = \App\Models\Showcase360::current()?->interior_pano_path;
+        if (!$path) abort(404);
+        return $this->send($path);
+    }
+
+    public function stream(CarImage $carImage)
     {
         if (!in_array($carImage->type, ['pano360', 'pano360ext'], true)) {
             abort(404);
@@ -19,7 +27,11 @@ class PanoramaController extends Controller
             abort(404);
         }
 
-        $path = $carImage->path;
+        return $this->send($carImage->path);
+    }
+
+    private function send(string $path)
+    {
 
         // Full URL stored — redirect so the browser fetches directly.
         // This only happens for legacy http-prefixed paths; R2 paths are relative.
