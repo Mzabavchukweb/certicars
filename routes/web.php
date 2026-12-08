@@ -86,6 +86,19 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('prezentacja-360/plik', [\App\Http\Controllers\Admin\ShowcaseController::class, 'attach'])->name('admin.showcase.attach');
     Route::post('prezentacja-360/podpis', [\App\Http\Controllers\Admin\ShowcaseController::class, 'label'])->name('admin.showcase.label');
     Route::post('prezentacja-360/usun', [\App\Http\Controllers\Admin\ShowcaseController::class, 'clear'])->name('admin.showcase.clear');
+    // Strona główna: zdjęcia z wydań aut i opinie Google (projekt klienta V3, 8.12.2026)
+    Route::controller(\App\Http\Controllers\Admin\TrustController::class)->prefix('opinie-i-wydania')->name('admin.trust.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('ustawienia', 'settings')->name('settings');
+        Route::post('wydania', 'storeHandover')->name('handovers.store');
+        Route::patch('wydania/{handover}', 'updateHandover')->name('handovers.update');
+        Route::post('wydania/{handover}/przesun', 'moveHandover')->name('handovers.move');
+        Route::delete('wydania/{handover}', 'destroyHandover')->name('handovers.destroy');
+        Route::post('opinie', 'storeReview')->name('reviews.store');
+        Route::patch('opinie/{review}', 'updateReview')->name('reviews.update');
+        Route::post('opinie/{review}/przesun', 'moveReview')->name('reviews.move');
+        Route::delete('opinie/{review}', 'destroyReview')->name('reviews.destroy');
+    });
     Route::post('cars/{car}/attach-media', [AdminCarController::class, 'attachMedia'])->name('admin.cars.attach-media');
     Route::get('cars/{car}/pdf', [BrochurePdfController::class, 'download'])->name('admin.cars.pdf');
     // Synchronously regenerate one car's cached brochure. Admin waits.

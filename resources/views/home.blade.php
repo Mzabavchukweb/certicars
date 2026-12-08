@@ -406,7 +406,7 @@
 .body-types-head p{font-size:14px;color:var(--text-3);margin-top:6px}
 .body-types-head-link{font-size:13px;font-weight:700;color:var(--blue);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;text-decoration:none;flex-shrink:0}
 .body-types-head-link svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4}
-.body-types-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.body-types-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .body-type-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 12px;border-radius:12px;background:transparent;border:none;cursor:pointer;transition:all .2s;text-decoration:none}
 .body-type-card:hover{background:rgba(0,0,0,.03)}
 .body-type-card:active{transform:scale(.96)}
@@ -441,7 +441,7 @@
     .hero-search-wrap{margin-top:-50px}
     .hero-search-header{flex-direction:column;align-items:flex-start;gap:12px}
     .hero-search-fields{grid-template-columns:1fr 1fr}
-    .body-types-grid{grid-template-columns:repeat(4,1fr)}
+    .body-types-grid{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}
     .body-types-card{padding:24px 24px 20px;border-radius:16px}
     .body-types-head{flex-direction:column;align-items:flex-start;gap:8px}
     .lcard-img{width:180px;min-width:180px;height:160px}
@@ -489,7 +489,7 @@
     .hero-search-bottom{flex-direction:column;gap:10px}
     .hero-search-submit{width:100%;justify-content:center;height:44px;font-size:13px}
     .hero-search-reset{font-size:12px}
-    .body-types-grid{grid-template-columns:repeat(2,1fr);gap:6px}
+    .body-types-grid{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);gap:6px}
     .body-types-card{padding:18px 16px 14px;border-radius:14px}
     .body-types h3{font-size:16px}
     .body-types-head h2{font-size:24px}
@@ -511,9 +511,85 @@
     .home-listings-cta{margin-top:14px}
     .home-listings-cta-btn{padding:12px 20px;font-size:14px}
 }
+
+/* ============ ZAUFANIE: wydania aut i opinie Google (projekt klienta „Strona główna V3”, 8.12.2026) ============ */
+.hero-rating{display:inline-flex;align-items:center;gap:10px;margin-top:26px;color:rgba(255,255,255,.82);font-size:14px;text-decoration:none;transition:color .15s}
+.hero-rating:hover{color:#fff}
+.hero-rating strong{color:#fff;font-weight:800}
+.hero-rating-stars{color:#fbbc05;letter-spacing:1px;font-size:15px}
+.cs-eyebrow{display:flex;align-items:center;gap:8px;letter-spacing:1.5px;font-size:10px;line-height:1.4;color:#0066ec;font-weight:750;text-transform:uppercase;margin-bottom:8px}
+.cs-eyebrow::before{content:"";width:16px;height:2px;background:currentColor}
+.cs-wyd{background:#fff;padding:76px 0 0}
+.cs-wyd-head{margin:0 0 26px}
+.cs-wyd-head h2{max-width:920px;font-size:clamp(25px,3vw,36px);font-weight:800;letter-spacing:-1.4px;line-height:1.13;color:#111d31}
+.cs-wyd-head p{margin-top:9px;color:var(--text-3);font-size:14px}
+.cs-wyd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cs-wyd-card{margin:0}
+.cs-wyd-photo{display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:#eef2f6;cursor:zoom-in}
+.cs-wyd-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;transition:filter .2s}
+.cs-wyd-photo:hover img{filter:brightness(.94)}
+.cs-wyd-card figcaption{margin-top:8px;font-size:13.5px;font-weight:700;color:#253652}
+.cs-wyd-social{display:flex;justify-content:center;margin-top:18px}
+.cs-wyd-social a{display:inline-flex;align-items:center;gap:9px;padding:10px 0;color:#0762dd;font-size:13px;font-weight:650;text-decoration:none}
+.cs-fb{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#0866ff;color:#fff;font:700 17px/1 Arial,sans-serif}
+.cs-wyd-lightbox{margin:auto;padding:0;border:0;background:transparent;max-width:min(92vw,720px);overflow:visible}
+.cs-wyd-lightbox::backdrop{background:rgba(6,14,32,.86)}
+.cs-wyd-lightbox img{display:block;max-width:100%;max-height:88vh;border-radius:12px}
+.cs-wyd-close{position:absolute;top:10px;right:10px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#111d31;font-size:26px;line-height:1;cursor:pointer}
+.cs-op{background:#fff;padding:35px 0 70px}
+.cs-op>.container{border-top:1px solid #e6ebf2;padding-top:36px}
+.cs-op-head{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:20px}
+.cs-op-head h2{font-size:clamp(25px,2.7vw,32px);font-weight:800;letter-spacing:-1px;line-height:1.2;color:#111d31}
+.cs-op-head p{margin-top:7px;color:var(--text-3);font-size:13px}
+.cs-op-summary{display:flex;align-items:center;gap:15px;white-space:nowrap;color:inherit;text-decoration:none}
+.cs-google{font-size:24px;font-weight:650;letter-spacing:-1px}
+.cs-google span:nth-child(1),.cs-google span:nth-child(4){color:#4285f4}
+.cs-google span:nth-child(2),.cs-google span:nth-child(6){color:#ea4335}
+.cs-google span:nth-child(3){color:#fbbc05}
+.cs-google span:nth-child(5){color:#34a853}
+.cs-op-summary-copy{display:grid;gap:2px;padding-left:15px;border-left:1px solid #e0e6ef}
+.cs-op-summary-copy strong{display:flex;align-items:center;gap:9px;font-size:20px;color:#2d3b52}
+.cs-op-summary-copy small{font-size:11px;color:#7a8799}
+.cs-stars{color:#e8a21b;font-size:16px;letter-spacing:1px}
+.cs-op-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cs-op-card{display:flex;flex-direction:column;margin:0;padding:22px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.cs-op-top{display:flex;align-items:center;justify-content:space-between}
+.cs-google-g{font-size:19px;font-weight:800;color:#4285f4}
+.cs-op-card blockquote{flex:1;margin:14px 0 0}
+.cs-op-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;font-size:15px;line-height:1.65;color:#26354a}
+.cs-op-card.rozwiniete p{display:block}
+.cs-op-more{align-self:flex-start;padding:6px 0 0;border:0;background:none;color:#0762dd;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.cs-op-card figcaption{margin-top:14px;font-size:13px;font-weight:700;color:#253652}
+.cs-op-card figcaption span{font-weight:500;color:#7a8799}
+.cs-op-cta{margin-top:22px;text-align:center}
+.cs-op-cta a{color:#0866ff;font-size:14px;font-weight:650;text-decoration:none}
+@media(max-width:1024px){
+    .cs-wyd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .cs-op-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+    .cs-wyd{padding-top:48px}
+    .cs-wyd-head h2{font-size:26px;letter-spacing:-1px}
+    .cs-wyd-grid{gap:9px}
+    .cs-wyd-photo{border-radius:8px}
+    .cs-op{padding:25px 0 48px}
+    .cs-op>.container{padding-top:28px}
+    .cs-op-head{display:grid;gap:15px}
+    .cs-op-grid{grid-template-columns:1fr;gap:12px}
+    .cs-op-card{padding:18px}
+}
 @endsection
 
 @section('content')
+@php
+    // Ocena Google z panelu (Admin → Opinie i wydania); bez oceny albo liczby opinii pasek się nie pokazuje.
+    $ts = $trust['settings'];
+    $googleRating = isset($ts['google_rating']) && $ts['google_rating'] !== '' ? (float) $ts['google_rating'] : null;
+    $googleCount = (int) ($ts['google_count'] ?? 0);
+    $googleStars = $googleRating ? str_repeat('★', (int) round($googleRating)) . str_repeat('☆', 5 - (int) round($googleRating)) : '';
+    $googleUrl = $ts['google_url'] ?? null;
+    $facebookUrl = $ts['facebook_url'] ?? null;
+@endphp
 <div class="hero-wrap">
     <section class="hero">
         <div class="hero-in">
@@ -533,6 +609,12 @@
                         <x-icon name="arrow-right" size="16"/>
                     </a>
                 </div>
+                @if($googleRating && $googleCount)
+                    <a href="#opinie" class="hero-rating">
+                        <span class="hero-rating-stars" aria-hidden="true">{{ $googleStars }}</span>
+                        <span><strong>{{ number_format($googleRating, 1, ',', '') }}</strong> w Google, na podstawie {{ $googleCount }} opinii</span>
+                    </a>
+                @endif
             </div>
         </div>
     </section>
@@ -623,6 +705,7 @@
             <div class="body-types-grid">
                 @foreach($bodyTypes as [$cat, $img])
                     @php $count = (int) ($bodyTypeCounts[$cat] ?? 0); @endphp
+                    @continue($count === 0)
                     <a href="{{ route('catalog', ['category' => $cat]) }}" class="body-type-card">
                         <div class="bt-icon"><img src="/img/body-types/{{ $img }}" alt="" aria-hidden="true" loading="lazy"></div>
                         <span class="bt-label">{{ $cat }}</span>
@@ -777,5 +860,106 @@
     </div>
 </section>
 
-@endsection
+@if($trust['handovers']->isNotEmpty())
+<!-- ============ ZAUFANIE: zdjęcia z wydań aut (Admin → Opinie i wydania) ============ -->
+<section class="cs-wyd" id="klienci" aria-labelledby="cs-wyd-tytul">
+    <div class="container">
+        <div class="cs-wyd-head">
+            <div class="cs-eyebrow">Zaufali CertiCars</div>
+            <h2 id="cs-wyd-tytul">Zadowoleni klienci. Kolejne wydane auta.</h2>
+            <p>Dziękujemy za zaufanie i życzymy szerokiej drogi!</p>
+        </div>
+        <div class="cs-wyd-grid">
+            @foreach($trust['handovers'] as $h)
+                <figure class="cs-wyd-card">
+                    <button type="button" class="cs-wyd-photo" data-wydanie="{{ $h->url }}" aria-label="Powiększ zdjęcie z wydania auta{{ $h->caption ? ': ' . $h->caption : '' }}">
+                        <img src="{{ $h->url }}" alt="{{ $h->caption ? 'Wydanie auta klientowi: ' . $h->caption : 'Klient CertiCars przy odebranym samochodzie' }}" loading="lazy" decoding="async">
+                    </button>
+                    @if($h->caption)<figcaption>{{ $h->caption }}</figcaption>@endif
+                </figure>
+            @endforeach
+        </div>
+        @if($facebookUrl)
+            <div class="cs-wyd-social">
+                <a href="{{ $facebookUrl }}" target="_blank" rel="noopener"><span class="cs-fb" aria-hidden="true">f</span> Zobacz więcej na Facebooku <span aria-hidden="true">↗</span></a>
+            </div>
+        @endif
+    </div>
+    <dialog class="cs-wyd-lightbox" aria-label="Zdjęcie z wydania auta">
+        <form method="dialog"><button class="cs-wyd-close" aria-label="Zamknij">×</button></form>
+        <img src="" alt="">
+    </dialog>
+</section>
+@endif
 
+@if($trust['reviews']->isNotEmpty())
+<!-- ============ ZAUFANIE: opinie z Google (Admin → Opinie i wydania) ============ -->
+<section class="cs-op" id="opinie" aria-labelledby="cs-op-tytul">
+    <div class="container">
+        <div class="cs-op-head">
+            <div>
+                <div class="cs-eyebrow">Opinie Google</div>
+                <h2 id="cs-op-tytul">Co mówią o nas klienci?</h2>
+                <p>Przeczytaj, jak klienci oceniają zakup i obsługę w CertiCars.</p>
+            </div>
+            @if($googleRating && $googleCount)
+                <a class="cs-op-summary" href="{{ $googleUrl ?: '#opinie' }}" @if($googleUrl) target="_blank" rel="noopener" @endif>
+                    <span class="cs-google" aria-hidden="true"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span>
+                    <span class="cs-op-summary-copy">
+                        <strong>{{ number_format($googleRating, 1, ',', '') }} <span class="cs-stars" aria-hidden="true">{{ $googleStars }}</span></strong>
+                        <small>Na podstawie {{ $googleCount }} opinii w Google</small>
+                    </span>
+                </a>
+            @endif
+        </div>
+        <div class="cs-op-grid">
+            @foreach($trust['reviews'] as $r)
+                <figure class="cs-op-card">
+                    <div class="cs-op-top">
+                        <span class="cs-stars" role="img" aria-label="Ocena {{ $r->rating }} na 5">{{ str_repeat('★', $r->rating) . str_repeat('☆', 5 - $r->rating) }}</span>
+                        <span class="cs-google-g" aria-hidden="true">G</span>
+                    </div>
+                    <blockquote><p>„{{ $r->body }}”</p></blockquote>
+                    <figcaption>{{ $r->author }} <span>· opinia w Google</span></figcaption>
+                </figure>
+            @endforeach
+        </div>
+        @if($googleUrl)
+            <div class="cs-op-cta"><a href="{{ $googleUrl }}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google →</a></div>
+        @endif
+    </div>
+</section>
+@endif
+
+<script>
+// Wydania aut: powiększenie zdjęcia. Opinie: długie skrócone do 6 linii z przyciskiem „Czytaj całość”.
+(() => {
+    const okno = document.querySelector('.cs-wyd-lightbox');
+    if (okno) {
+        const duze = okno.querySelector('img');
+        document.querySelectorAll('[data-wydanie]').forEach(przycisk => przycisk.addEventListener('click', () => {
+            duze.src = przycisk.dataset.wydanie;
+            duze.alt = przycisk.querySelector('img').alt;
+            okno.showModal();
+        }));
+        okno.addEventListener('click', e => { if (e.target === okno) okno.close(); });
+    }
+    document.querySelectorAll('.cs-op-card').forEach(karta => {
+        const tekst = karta.querySelector('p');
+        if (tekst.scrollHeight <= tekst.clientHeight + 2) return;
+        const wiecej = document.createElement('button');
+        wiecej.type = 'button';
+        wiecej.className = 'cs-op-more';
+        wiecej.textContent = 'Czytaj całość';
+        wiecej.setAttribute('aria-expanded', 'false');
+        wiecej.addEventListener('click', () => {
+            const otwarte = karta.classList.toggle('rozwiniete');
+            wiecej.textContent = otwarte ? 'Zwiń' : 'Czytaj całość';
+            wiecej.setAttribute('aria-expanded', String(otwarte));
+        });
+        karta.querySelector('blockquote').after(wiecej);
+    });
+})();
+</script>
+
+@endsection

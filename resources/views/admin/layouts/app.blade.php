@@ -284,6 +284,7 @@
             <a href="{{ route('admin.cars.index') }}" class="{{ request()->routeIs('admin.cars.*')?'active':'' }}"><i data-lucide="car"></i> Samochody</a>
             <a href="{{ route('admin.brands.index') }}" class="{{ request()->routeIs('admin.brands.*')?'active':'' }}"><i data-lucide="tag"></i> Marki</a>
             <a href="{{ route('admin.showcase.index') }}" class="{{ request()->routeIs('admin.showcase.*')?'active':'' }}"><i data-lucide="rotate-3d"></i> Prezentacja 360°</a>
+            <a href="{{ route('admin.trust.index') }}" class="{{ request()->routeIs('admin.trust.*')?'active':'' }}"><i data-lucide="star"></i> Opinie i wydania</a>
             @php try { $errCount24 = \App\Models\ErrorLog::where('created_at', '>=', now()->subDay())->count(); } catch (\Throwable $e) { $errCount24 = 0; } @endphp
             <a href="{{ route('admin.errors.index') }}" class="{{ request()->routeIs('admin.errors.*')?'active':'' }}"><i data-lucide="triangle-alert"></i> Rejestr błędów @if($errCount24)<span class="badge" style="background:#ef4444">{{ $errCount24 }}</span>@endif</a>
             <a href="{{ route('admin.mail.index') }}" class="{{ request()->routeIs('admin.mail.*')?'active':'' }}"><i data-lucide="mail-check"></i> Poczta</a>
@@ -443,6 +444,7 @@ const CMDK_PAGES=[
     {t:'Wiadomości',s:'Skrzynka odbiorcza',icon:'inbox',url:'{{ route('admin.messages.index') }}',kbd:'g m'},
     {t:'Nieprzeczytane wiadomości',s:'Filtr',icon:'mail',url:'{{ route('admin.messages.index',['filter'=>'unread']) }}'},
     {t:'Marki',s:'Zarządzanie markami',icon:'tag',url:'{{ route('admin.brands.index') }}',kbd:'g b'},
+    {t:'Opinie i wydania',s:'Zdjęcia z wydań aut i opinie Google na stronie głównej',icon:'star',url:'{{ route('admin.trust.index') }}'},
     {t:'Rejestr błędów',s:'Wyjątki, nieudane zapisy i wgrania',icon:'triangle-alert',url:'{{ route('admin.errors.index') }}'},
     {t:'Poczta',s:'Diagnostyka wysyłki i odbioru',icon:'mail-check',url:'{{ route('admin.mail.index') }}'},
     {t:'Profil',s:'Dane konta, hasło',icon:'user',url:'{{ route('admin.profile.edit') }}'},

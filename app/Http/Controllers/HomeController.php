@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CarLabels;
+use App\Http\Controllers\Admin\TrustController;
 use App\Models\Brand;
 use App\Models\Car;
+use App\Models\Handover;
+use App\Models\Review;
+use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
@@ -57,6 +61,13 @@ class HomeController extends Controller
             return [$featuredCars, $totalCars, $brands, $bodyTypeCounts];
         });
 
-        return view('home', compact('featuredCars', 'totalCars', 'brands', 'bodyTypeCounts'));
+        // Sekcje zaufania (Admin → Opinie i wydania); zapis w panelu czyści tę pamięć.
+        $trust = Cache::remember(TrustController::CACHE_KEY, 300, fn () => [
+            'handovers' => Handover::visible()->take(6)->get(),
+            'reviews' => Review::visible()->take(6)->get(),
+            'settings' => SiteSetting::values(),
+        ]);
+
+        return view('home', compact('featuredCars', 'totalCars', 'brands', 'bodyTypeCounts', 'trust'));
     }
 }
