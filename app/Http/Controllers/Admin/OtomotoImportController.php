@@ -286,17 +286,13 @@ class OtomotoImportController extends Controller
             $data['first_registration'] = $data['production_year'];
         }
 
-        // SEO auto-generate
+        // SEO: tylko fraza kluczowa. Meta title i description zostają puste, strona buduje je z danych auta
+        // (Car::seo_title, seo_description). Wcześniejszy szablon wpisywał każdemu autu „Pełna historia serwisowa,
+        // raport CertiCheck”, także bez pokrycia w danych.
         $brand = $data['brand'] ?? '';
         $model = $data['model'] ?? '';
-        $version = $data['version'] ?? '';
-        $year = $data['production_year'] ?? '';
-        $powerHp = $data['power_hp'] ?? '';
-        $fuelType = $data['fuel_type'] ?? '';
         if ($brand && $model) {
-            $data['meta_title'] = trim("$brand $model $version $year — $powerHp KM | CertiCars");
-            $data['meta_description'] = trim("Sprawdzone $brand $model $version z $year roku. $powerHp KM, $fuelType. Pełna historia serwisowa, raport CertiCheck.");
-            $data['focus_keyword'] = trim("$brand $model $version");
+            $data['focus_keyword'] = trim("$brand $model " . ($data['version'] ?? ''));
         }
 
         return $data;

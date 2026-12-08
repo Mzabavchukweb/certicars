@@ -1,9 +1,10 @@
 @extends('layouts.public')
 
+@section('meta_title_full', $car->certi_check_seo_title)
 @section('title', 'CertiCheck: ' . $car->title)
-@section('description', 'Materiały CertiCheck dla ' . $car->title . ': pomiary, zdjęcia i zauważone ślady użytkowania. Obejrzyj auto przed wizytą w Lipniku koło Stargardu.')
-@section('og_title', 'CertiCheck: ' . $car->title . ' | CertiCars')
-@section('og_description', 'Materiały CertiCheck dla ' . $car->title . ': pomiary, zdjęcia i zauważone ślady użytkowania. Obejrzyj auto przed wizytą w Lipniku koło Stargardu.')
+@section('description', $car->certi_check_seo_description)
+@section('og_title', $car->certi_check_seo_title)
+@section('og_description', $car->certi_check_seo_description)
 @section('og_type', 'article')
 @if($car->primaryImage)
 @section('og_image', $car->primaryImage->url)

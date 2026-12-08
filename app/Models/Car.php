@@ -336,29 +336,95 @@ class Car extends Model
         return trim(implode(' ', $parts));
     }
 
+    /*
+     * Meta title i description ogłoszenia, gdy w panelu (krok „SEO i publikacja”) pola są puste.
+     * Tylko fakty z danych auta, bez pauz; tytuł do 60 znaków, opis do 156 (limity wyników Google).
+     */
+    private const SEO_TITLE_MAX = 60;
+    private const SEO_DESC_MAX = 156;
+
+    /** Pierwszy wariant mieszczący się w limicie; gdy żaden, ostatni skrócony po słowie (bez wielokropka). */
+    private static function seoFit(array $variants, int $max): string
+    {
+        foreach ($variants as $v) {
+            if (mb_strlen($v) <= $max) return $v;
+        }
+        $cut = mb_substr(end($variants), 0, $max);
+        $space = mb_strrpos($cut, ' ');
+        return rtrim($space ? mb_substr($cut, 0, $space) : $cut, ' ,.:');
+    }
+
+    private function seoYear(): ?string
+    {
+        return $this->production_year ? (string) $this->production_year : (preg_match('/(19|20)\d{2}/', (string) $this->first_registration, $m) ? $m[0] : null);
+    }
+
+    /**
+     * Opis z kolejnych zdań dokładanych, dopóki mieści się w limicie. Zdanie może mieć krótsze warianty
+     * (tablica), wtedy wchodzi pierwszy, który się zmieści. Pierwsze zdanie zawsze, w razie potrzeby skrócone.
+     */
+    private static function seoSentences(array $sentences, int $max): string
+    {
+        $out = '';
+        foreach (array_values(array_filter($sentences)) as $i => $variants) {
+            foreach ((array) $variants as $sentence) {
+                $next = $out === '' ? $sentence : $out . ' ' . $sentence;
+                if ($i === 0 || mb_strlen($next) <= $max) { $out = $next; break; }
+            }
+        }
+        return self::seoFit([$out], $max);
+    }
+
     public function getSeoTitleAttribute(): string
     {
         if ($this->meta_title) return $this->meta_title;
-        $parts = [$this->title];
-        if ($this->first_registration) $parts[] = $this->first_registration;
-        if ($this->mileage) $parts[] = number_format($this->mileage, 0, ',', ' ') . ' km';
-        if ($this->price) $parts[] = $this->formatted_price;
-        return trim(implode(' · ', array_filter($parts))) . ' | CertiCars';
+        $year = $this->seoYear();
+        $suffix = ' | CertiCars';
+        $variants = array_filter([
+            $year && $this->power_hp ? "{$this->title} {$year}, {$this->power_hp} KM{$suffix}" : null,
+            $year ? "{$this->title} {$year}{$suffix}" : null,
+            $this->title . $suffix,
+        ]);
+        foreach ($variants as $v) {
+            if (mb_strlen($v) <= self::SEO_TITLE_MAX) return $v;
+        }
+        // za długi sam tytuł auta: skracamy tytuł po słowie, a nazwa komisu zostaje na końcu
+        return self::seoFit([$this->title], self::SEO_TITLE_MAX - mb_strlen($suffix)) . $suffix;
     }
 
     public function getSeoDescriptionAttribute(): string
     {
         if ($this->meta_description) return $this->meta_description;
-        $bits = [];
-        if ($this->first_registration) $bits[] = 'rok ' . $this->first_registration;
-        if ($this->mileage) $bits[] = 'przebieg ' . number_format($this->mileage, 0, ',', ' ') . ' km';
-        if ($this->fuel_type) $bits[] = mb_strtolower($this->fuel_type);
-        if ($this->power_hp) $bits[] = $this->power_hp . ' KM';
-        if ($this->transmission) $bits[] = mb_strtolower($this->transmission);
-        $tail = $bits ? ': ' . implode(', ', $bits) . '.' : '.';
-        $price = $this->price ? ' Cena ' . $this->formatted_price . '.' : '';
-        $check = $this->has_certicheck ? ' Raport CertiCheck w ogłoszeniu.' : '';
-        return trim("{$this->title}{$tail}{$price} Komis CertiCars, Lipnik koło Stargardu, jazda próbna.{$check}");
+        $details = array_filter([
+            $this->seoYear() ? 'rok ' . $this->seoYear() : null,
+            $this->mileage ? number_format($this->mileage, 0, ',', ' ') . ' km' : null,
+            $this->fuel_type ? mb_strtolower($this->fuel_type) : null,
+            $this->power_hp ? $this->power_hp . ' KM' : null,
+            $this->transmission ? mb_strtolower($this->transmission) : null,
+        ]);
+        return self::seoSentences([
+            $this->title . ($details ? ': ' . implode(', ', $details) : '') . '.',
+            $this->price ? 'Cena ' . trim($this->formatted_price) . '.' : null,
+            $this->has_certicheck ? 'Raport CertiCheck w ogłoszeniu.' : null,
+            ['Komis CertiCars w Lipniku koło Stargardu, jazda próbna.', 'Komis CertiCars, Lipnik koło Stargardu.'],
+        ], self::SEO_DESC_MAX);
+    }
+
+    public function getCertiCheckSeoTitleAttribute(): string
+    {
+        return self::seoFit([
+            "Raport CertiCheck: {$this->title} | CertiCars",
+            "CertiCheck: {$this->title} | CertiCars",
+            "CertiCheck: {$this->title}",
+        ], self::SEO_TITLE_MAX);
+    }
+
+    public function getCertiCheckSeoDescriptionAttribute(): string
+    {
+        return self::seoSentences([
+            "Raport CertiCheck dla {$this->title}: pomiary lakieru, opony, zdjęcia śladów użytkowania.",
+            'Obejrzyj auto przed wizytą w Lipniku koło Stargardu.',
+        ], self::SEO_DESC_MAX);
     }
 
     public function getExistingDamagesCountAttribute(): int
