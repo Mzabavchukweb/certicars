@@ -39,17 +39,16 @@
     {{-- Step completion indicators --}}
     <div class="wz-completion">
         <div class="wz-completion-title">Postęp wypełniania</div>
-        <div class="wz-completion-item active" data-goto-step="1"><div class="ci-dot"></div> 1. Dane podstawowe</div>
-        <div class="wz-completion-item" data-goto-step="2"><div class="ci-dot"></div> 2. Zdjęcia i media</div>
-        <div class="wz-completion-item" data-goto-step="3"><div class="ci-dot"></div> 3. Historia pojazdu</div>
-        <div class="wz-completion-item" data-goto-step="4"><div class="ci-dot"></div> 4. Serwisowanie</div>
-        <div class="wz-completion-item" data-goto-step="5"><div class="ci-dot"></div> 5. Dokumenty</div>
-        <div class="wz-completion-item" data-goto-step="6"><div class="ci-dot"></div> 6. Wyposażenie</div>
-        <div class="wz-completion-item" data-goto-step="7"><div class="ci-dot"></div> 7. Stan wizualny</div>
-        <div class="wz-completion-item" data-goto-step="8"><div class="ci-dot"></div> 8. Stan techniczny</div>
-        <div class="wz-completion-item" data-goto-step="9"><div class="ci-dot"></div> 9. Pomiary lakieru</div>
-        <div class="wz-completion-item" data-goto-step="10"><div class="ci-dot"></div> 10. Opony i bieżnik</div>
-        <div class="wz-completion-item" data-goto-step="11"><div class="ci-dot"></div> 11. Podgląd i publikacja</div>
+        <div class="wz-completion-item active" data-goto-step="1"><div class="ci-dot"></div> Dane pojazdu</div>
+        <div class="wz-completion-item" data-goto-step="2"><div class="ci-dot"></div> Zdjęcia i 360°</div>
+        <div class="wz-completion-item" data-goto-step="3"><div class="ci-dot"></div> Historia i dokumenty</div>
+        <div class="wz-completion-item" data-goto-step="4"><div class="ci-dot"></div> Opis</div>
+        <div class="wz-completion-item" data-goto-step="5"><div class="ci-dot"></div> Wyposażenie</div>
+        <div class="wz-completion-item" data-goto-step="6"><div class="ci-dot"></div> Stan techniczny</div>
+        <div class="wz-completion-item" data-goto-step="7" data-certicheck-only="1"><div class="ci-dot"></div> Pomiary lakieru</div>
+        <div class="wz-completion-item" data-goto-step="8" data-certicheck-only="1"><div class="ci-dot"></div> Koła i opony</div>
+        <div class="wz-completion-item" data-goto-step="9" data-certicheck-only="1"><div class="ci-dot"></div> Ślady użytkowania</div>
+        <div class="wz-completion-item" data-goto-step="10"><div class="ci-dot"></div> SEO i publikacja</div>
     </div>
 </div>
 

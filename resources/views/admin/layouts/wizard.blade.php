@@ -277,60 +277,56 @@
     <aside class="wiz-sidebar">
         <div class="wiz-steps" id="wizSteps">
             <div class="wiz-step active" data-step="1" onclick="goToStep(1)">
-                <span class="num">1</span>
+                <span class="num"><i data-lucide="car"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
                 <span class="name">Dane pojazdu</span>
             </div>
             <div class="wiz-step" data-step="2" onclick="goToStep(2)">
-                <span class="num">2</span>
+                <span class="num"><i data-lucide="images"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Zdjęcia i media</span>
+                <span class="name">Zdjęcia i 360°</span>
             </div>
             <div class="wiz-step" data-step="3" onclick="goToStep(3)">
-                <span class="num">3</span>
+                <span class="num"><i data-lucide="history"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Historia pojazdu</span>
+                <span class="name">Historia i dokumenty</span>
             </div>
             <div class="wiz-step" data-step="4" onclick="goToStep(4)">
-                <span class="num">4</span>
+                <span class="num"><i data-lucide="file-text"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Dokumenty i formalności</span>
+                <span class="name">Opis</span>
             </div>
             <div class="wiz-step" data-step="5" onclick="goToStep(5)">
-                <span class="num">5</span>
-                <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Serwis i przeglądy</span>
-            </div>
-            <div class="wiz-step" data-step="6" onclick="goToStep(6)">
-                <span class="num">6</span>
+                <span class="num"><i data-lucide="star"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
                 <span class="name">Wyposażenie</span>
             </div>
-            <div class="wiz-step" data-step="7" data-certicheck-only="1" onclick="goToStep(7)">
-                <span class="num">7</span>
-                <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Stan wizualny</span>
-            </div>
-            <div class="wiz-step" data-step="8" onclick="goToStep(8)">
-                <span class="num">8</span>
+            <div class="wiz-step" data-step="6" onclick="goToStep(6)">
+                <span class="num"><i data-lucide="wrench"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
                 <span class="name">Stan techniczny</span>
             </div>
-            <div class="wiz-step" data-step="9" data-certicheck-only="1" onclick="goToStep(9)">
-                <span class="num">9</span>
+            <div class="wiz-step" data-step="7" data-certicheck-only="1" onclick="goToStep(7)">
+                <span class="num"><i data-lucide="gauge"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
                 <span class="name">Pomiary lakieru</span>
             </div>
-            <div class="wiz-step" data-step="10" data-certicheck-only="1" onclick="goToStep(10)">
-                <span class="num">10</span>
+            <div class="wiz-step" data-step="8" data-certicheck-only="1" onclick="goToStep(8)">
+                <span class="num"><i data-lucide="circle-dot"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Opony i bieżnik</span>
+                <span class="name">Koła i opony</span>
             </div>
-            <div class="wiz-step" data-step="11" onclick="goToStep(11)">
-                <span class="num">11</span>
+            <div class="wiz-step" data-step="9" data-certicheck-only="1" onclick="goToStep(9)">
+                <span class="num"><i data-lucide="scan-search"></i></span>
                 <span class="check"><i data-lucide="check"></i></span>
-                <span class="name">Podgląd i publikacja</span>
+                <span class="name">Ślady użytkowania</span>
             </div>
+            <div class="wiz-step" data-step="10" onclick="goToStep(10)">
+                <span class="num"><i data-lucide="search"></i></span>
+                <span class="check"><i data-lucide="check"></i></span>
+                <span class="name">SEO i publikacja</span>
+            </div>
+        </div>
         </div>
 
 
@@ -455,7 +451,7 @@ window.initLightbox=()=>{
 
 // ==== Wizard step navigation ====
 let currentStep = 1;
-const totalSteps = 11;
+const totalSteps = 10;
 const completedSteps = new Set();
 
 const stepNames = [

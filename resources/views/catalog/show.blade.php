@@ -841,6 +841,8 @@
 .cs-col-left,.cs-col-right{display:flex;flex-direction:column;gap:16px;min-width:0;align-content:start;overflow:hidden}
 /* Unified section card — matches cs-info-3card and cs-equip-cat so every
    detail block on the page shares the same border/radius/shadow language. */
+.cs-opis{padding:0 24px 22px;font-size:15px;line-height:1.7;color:#334155}
+.cs-opis p+p{margin-top:12px}
 .cs-data-section{background:#fff;border:1px solid #eef1f6;border-radius:18px;margin-bottom:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);max-width:100%}
 .cs-wrap > .cs-data-section,.cs-wrap > div:not(.container) > .cs-data-section{max-width:calc(1200px - 48px);margin-left:auto;margin-right:auto}
 .cs-data-header{display:flex;align-items:center;justify-content:space-between;padding:19px 24px;user-select:none;border-bottom:1px solid #eef1f6;background:#fff}
@@ -1983,6 +1985,18 @@
     {{-- The Serwisowanie / Dokumenty / Zużycie paliwa 3-card row was removed
          here — Serwisowanie + Dokumenty are now in the upper 3-card summary
          (see "3-CARD SUMMARY ROW" above), matching the reference 1:1. --}}
+
+    {{-- D. O TYM SAMOCHODZIE — opis z kroku „Opis” w panelu (projekt V8); akapity rozdziela pusta linia --}}
+    @if(filled($car->description))
+    <div class="cs-data-section">
+        <div class="cs-data-header open"><h2><x-icon name="ph-fill:file-text" size="24"/>O tym samochodzie</h2></div>
+        <div class="cs-opis">
+            @foreach(preg_split('/\R{2,}/', trim($car->description)) as $akapit)
+                <p>{!! nl2br(e($akapit)) !!}</p>
+            @endforeach
+        </div>
+    </div>
+    @endif
 
     {{-- E. WYPOSAŻENIE — rebuilt to match reference structure --}}
     @php

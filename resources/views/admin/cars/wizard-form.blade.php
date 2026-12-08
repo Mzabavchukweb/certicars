@@ -818,9 +818,10 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
         body_type:1, seats:1, color:1, vin:1,
         price:1, currency:1, price_type:1,
         country_registration:3, previous_owners:3, is_imported:3, number_of_keys:3,
-        taxation:4, service_book_status:4,
-        last_service:5, last_service_mileage:5, de_tech_valid_until:5, service_documentation:5,
-        meta_title:11, meta_description:11, focus_keyword:11, noindex:11,
+        taxation:3, service_book_status:3,
+        last_service:3, last_service_mileage:3, de_tech_valid_until:3, service_documentation:3,
+        meta_title:10, meta_description:10, focus_keyword:10, noindex:10,
+        description:4,
     };
     var errorFields = @json($errors->keys());
     var firstStep = null;
@@ -851,7 +852,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
 <div class="wz-layout">
 
 {{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 1 — Dane podstawowe                                  ║
+     ║  KROK 1 — Dane pojazdu                                          ║
      ╚══════════════════════════════════════════════════════════════╝ --}}
 <div class="wz-step active" data-step="1">
 
@@ -1118,6 +1119,16 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
         </div>
 
         <div class="wz-grid-2">
+            <label class="wz-toggle {{ old('is_new',$car?->is_new) ? 'active' : '' }}" data-toggle>
+                <input type="hidden" name="is_new" value="0">
+                <input type="checkbox" name="is_new" value="1" {{ old('is_new',$car?->is_new)?'checked':'' }}>
+                <div class="wz-toggle-track"><div class="wz-toggle-thumb"></div></div>
+                <div>
+                    <div class="wz-toggle-label"><i data-lucide="sparkles" style="width:14px;height:14px;color:#0066ff"></i> Oznaczenie „Nowość”</div>
+                    <div class="wz-toggle-desc">Nowy samochód w ofercie, plakietka na zdjęciu auta</div>
+                </div>
+            </label>
+
             <label class="wz-toggle {{ old('available_now',$car?->available_now) ? 'active' : '' }}" data-toggle>
                 <input type="hidden" name="available_now" value="0">
                 <input type="checkbox" name="available_now" value="1" {{ old('available_now',$car?->available_now)?'checked':'' }}>
@@ -1164,7 +1175,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
 </div>
 
 {{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 2 — Zdjęcia i media                                  ║
+     ║  KROK 2 — Zdjęcia i 360°                                        ║
      ╚══════════════════════════════════════════════════════════════╝ --}}
 <div class="wz-step" data-step="2">
 
@@ -1479,7 +1490,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
 </div>
 
 {{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 3 — Historia pojazdu                                 ║
+     ║  KROK 3 — Historia i dokumenty (dawne kroki 3, 4 i 5)           ║
      ╚══════════════════════════════════════════════════════════════╝ --}}
 <div class="wz-step" data-step="3">
 
@@ -1545,12 +1556,6 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
         </div>
     </div>
 
-</div>
-
-{{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 4 — Dokumenty                                        ║
-     ╚══════════════════════════════════════════════════════════════╝ --}}
-<div class="wz-step" data-step="4">
     <div class="wz-section">
         <div class="wz-section-header">
             <div>
@@ -1602,12 +1607,6 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
         </div>
     </div>
 
-</div>
-
-{{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 5 — Serwisowanie                                     ║
-     ╚══════════════════════════════════════════════════════════════╝ --}}
-<div class="wz-step" data-step="5">
     <div class="wz-section">
         <div class="wz-section-header">
             <div>
@@ -1658,47 +1657,88 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
 </div>
 
 {{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 6 — Wyposażenie                                      ║
+     ║  KROK 4 — Opis                                                  ║
      ╚══════════════════════════════════════════════════════════════╝ --}}
-<div class="wz-step" data-step="6">
-    {{-- Highlighted equipment — top 6 icon tiles shown on the public page --}}
+<div class="wz-step" data-step="4">
+    <div class="wz-section">
+        <div class="wz-section-header">
+            <div class="wz-section-badge"><i data-lucide="file-text" style="width:16px;height:16px"></i></div>
+            <div><div class="wz-section-title">O tym samochodzie</div><div class="wz-section-subtitle">Opis pokazuje się w ogłoszeniu w sekcji „O tym samochodzie”. Napisz kilka zdań: dla kogo jest to auto, w jakim jest stanie i co wyróżnia ten egzemplarz. Nowy akapit zaczynasz pustą linią.</div></div>
+        </div>
+        <div class="wz-field">
+            <label for="wzDescription">Opis</label>
+            <textarea name="description" id="wzDescription" rows="12" maxlength="5000" placeholder="np. Ford EcoSport 1.0 EcoBoost to kompaktowy SUV z benzynowym silnikiem…">{{ old('description', $car?->description) }}</textarea>
+            <div class="v8-pod-polem"><span id="wzDescriptionCount">0</span> / 5000 znaków</div>
+        </div>
+        <script>
+        (function () {
+            const pole = document.getElementById('wzDescription'), licznik = document.getElementById('wzDescriptionCount');
+            const odswiez = () => { licznik.textContent = pole.value.length; };
+            pole.addEventListener('input', odswiez);
+            odswiez();
+        })();
+        </script>
+    </div>
+</div>
+
+{{-- ╔══════════════════════════════════════════════════════════════╗
+     ║  KROK 5 — Wyposażenie                                           ║
+     ╚══════════════════════════════════════════════════════════════╝ --}}
+<div class="wz-step" data-step="5">
+    {{-- Wyposażenie (projekt V8): najpierw pełna lista w kategoriach, potem 6 wyróżnionych pozycji z ikoną na górze sekcji w ogłoszeniu --}}
     @php
         $highlighted = old('highlighted_equipment', $car?->highlighted_equipment ?? []);
         $highlighted = is_array($highlighted) ? array_pad(array_slice($highlighted, 0, 6), 6, null) : array_fill(0, 6, null);
-        $eqGrouped   = \App\Helpers\EquipmentCatalog::optionsGroupedByCategory();
-        $eqCatLabels = \App\Helpers\EquipmentCatalog::CATEGORIES;
+        $eqGrouped = \App\Helpers\EquipmentCatalog::optionsGrouped();
+        $eqGroupLabels = \App\Helpers\EquipmentCatalog::HIGHLIGHT_GROUPS;
+        $eqCatIcons = collect(\App\Helpers\EquipmentCatalog::CATEGORIES)->map(fn ($c) => $c['icon'])->all();
+        // Dla JS: ikona (gotowy HTML z <x-icon>, bo część ikon to pliki SVG spoza Lucide) i wzorzec do „Zaproponuj 6”.
+        $eqForJs = [];
+        foreach (\App\Helpers\EquipmentCatalog::OPTIONS as $optKey => $opt) {
+            $eqForJs[$optKey] = [
+                'icon' => \Illuminate\Support\Facades\Blade::render('<x-icon :name="$n" size="22"/>', ['n' => $opt['icon']]),
+                'find' => $opt['find'] ?? null,
+            ];
+        }
     @endphp
-    <div class="wz-section" style="margin-bottom:18px">
+    <div class="wz-section">
+        <div class="wz-section-header">
+            <div class="wz-section-badge"><i data-lucide="list-checks" style="width:16px;height:16px"></i></div>
+            <div style="flex:1"><div class="wz-section-title">Pełne wyposażenie <span class="v8-licznik" id="wzEqCount">0 pozycji</span></div><div class="wz-section-subtitle">Wklej listę z OTOMOTO albo ChatGPT do odpowiednich kategorii. Jedna pozycja w wierszu, tekst możesz dowolnie poprawić.</div></div>
+            <span class="v8-opcjonalnie">Opcjonalnie</span>
+        </div>
+        <div class="v8-eq-siatka">
+            @foreach($eqCategories as $key => $label)
+            <div class="wz-field v8-eq-pole">
+                <label for="eq_{{ $key }}"><x-icon :name="$eqCatIcons[$key] ?? 'list'" size="15"/> {{ $label }}</label>
+                <textarea name="equipment[{{ $key }}]" id="eq_{{ $key }}" rows="5" placeholder="Wklej wyposażenie…">{{ $eqToText($equipment[$key] ?? []) }}</textarea>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
+    <div class="wz-section">
         <div class="wz-section-header">
             <div class="wz-section-badge"><i data-lucide="star" style="width:16px;height:16px"></i></div>
-            <div><div class="wz-section-title">Najważniejsze wyposażenie (6 kafelków)</div><div class="wz-section-subtitle">Wybierz do 6 elementów, które wyróżnią się ikonami na górze sekcji Wyposażenie. Możesz zostawić puste sloty.</div></div>
+            <div style="flex:1"><div class="wz-section-title">Wyróżnione wyposażenie <span class="v8-licznik" id="wzEqHighlightCount">0 / 6</span></div><div class="wz-section-subtitle">Wybierz do 6 pozycji z gotowego katalogu ({{ count(\App\Helpers\EquipmentCatalog::OPTIONS) }} opcji). Każda ma swoją ikonę i pokaże się na górze sekcji Wyposażenie w ogłoszeniu. Wybór nie zależy od pełnej listy.</div></div>
         </div>
-        @php
-            // Lookup table for the per-slot icon preview. JS reads it via data-eq-icon
-            // on the wrapper and swaps the visible Lucide icon when the select changes.
-            $iconMap = [];
-            foreach (\App\Helpers\EquipmentCatalog::OPTIONS as $key => $opt) {
-                $iconMap[$key] = $opt['icon'];
-            }
-        @endphp
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px" id="wzEqSlots" data-eq-icon-map='@json($iconMap)'>
+        <div class="v8-eq-akcje">
+            <button type="button" class="v8-btn-obrys" id="wzEqSuggest"><i data-lucide="sparkles" style="width:15px;height:15px"></i> Zaproponuj 6 wyróżnionych elementów</button>
+            <span class="v8-eq-status" id="wzEqSuggestStatus" role="status" aria-live="polite"></span>
+        </div>
+        <div class="v8-eq-sloty" id="wzEqSlots" data-eq='@json($eqForJs)' data-eq-order='@json(\App\Helpers\EquipmentCatalog::SUGGEST_ORDER)'>
             @for($i = 0; $i < 6; $i++)
-            @php
-                $currentKey = $highlighted[$i] ?? null;
-                $currentIcon = $currentKey ? ($iconMap[$currentKey] ?? null) : null;
-            @endphp
-            <div class="wz-field wz-eq-slot" style="margin:0">
-                <label>Slot {{ $i + 1 }}</label>
-                <div style="display:flex;align-items:center;gap:10px">
-                    <div class="wz-eq-slot-preview" style="flex-shrink:0;width:42px;height:42px;border-radius:10px;background:#eff6ff;color:#0066ff;display:flex;align-items:center;justify-content:center;border:1px solid #dbe6ff">
-                        <i data-lucide="{{ $currentIcon ?? 'star' }}" data-default="star" style="width:22px;height:22px;{{ $currentIcon ? '' : 'opacity:.35' }}"></i>
-                    </div>
-                    <select name="highlighted_equipment[]" class="wz-eq-slot-select" style="flex:1;min-width:0">
+            @php $currentKey = $highlighted[$i] ?? null; $currentOpt = $currentKey ? \App\Helpers\EquipmentCatalog::option($currentKey) : null; @endphp
+            <div class="wz-field wz-eq-slot">
+                <label for="wzEqSlot{{ $i }}">Slot {{ $i + 1 }}</label>
+                <div class="v8-eq-slot-wiersz">
+                    <div class="wz-eq-slot-preview {{ $currentOpt ? '' : 'pusty' }}">@if($currentOpt)<x-icon :name="$currentOpt['icon']" size="22"/>@else<i data-lucide="star" style="width:22px;height:22px"></i>@endif</div>
+                    <select name="highlighted_equipment[]" id="wzEqSlot{{ $i }}" class="wz-eq-slot-select">
                         <option value="">— pusty —</option>
-                        @foreach($eqGrouped as $catKey => $catOptions)
-                            @if(!empty($catOptions))
-                            <optgroup label="{{ $eqCatLabels[$catKey]['label'] }}">
-                                @foreach($catOptions as $optKey => $opt)
+                        @foreach($eqGrouped as $groupKey => $groupOptions)
+                            @if(!empty($groupOptions))
+                            <optgroup label="{{ $eqGroupLabels[$groupKey] ?? $groupKey }}">
+                                @foreach($groupOptions as $optKey => $opt)
                                 <option value="{{ $optKey }}" @selected($currentKey === $optKey)>{{ $opt['label'] }}</option>
                                 @endforeach
                             </optgroup>
@@ -1710,50 +1750,219 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
             @endfor
         </div>
         <script>
-        (function(){
-            // Live icon preview: when admin picks an option from the dropdown, swap
-            // the Lucide icon in the preview tile next to it. Avoids needing a
-            // page reload to see what each slot will look like on the frontend.
+        (function () {
+            // Ikona przy slocie, liczniki i „Zaproponuj 6”: wzorce z EquipmentCatalog (pole find) sprawdzane na
+            // znormalizowanych wierszach pełnego wyposażenia, kolejność jak w EquipmentCatalog::SUGGEST_ORDER.
             const root = document.getElementById('wzEqSlots');
-            if(!root) return;
-            const map = JSON.parse(root.dataset.eqIconMap || '{}');
-            root.addEventListener('change', function(e){
-                const sel = e.target.closest('.wz-eq-slot-select');
-                if(!sel) return;
-                const slot = sel.closest('.wz-eq-slot');
-                const icoHost = slot && slot.querySelector('.wz-eq-slot-preview');
-                if(!icoHost) return;
-                const iconName = map[sel.value] || icoHost.querySelector('[data-default]')?.dataset.default || 'star';
-                icoHost.innerHTML = '<i data-lucide="' + iconName + '" data-default="star" style="width:22px;height:22px;' + (sel.value ? '' : 'opacity:.35') + '"></i>';
-                if(window.lucide) window.lucide.createIcons();
-            });
+            if (!root) return;
+            const katalog = JSON.parse(root.dataset.eq || '{}');
+            const kolejnosc = JSON.parse(root.dataset.eqOrder || '[]');
+            const sloty = [...root.querySelectorAll('.wz-eq-slot-select')];
+            const pola = [...document.querySelectorAll('textarea[id^="eq_"]')];
+            const licznik = document.getElementById('wzEqCount');
+            const licznikWyr = document.getElementById('wzEqHighlightCount');
+            const status = document.getElementById('wzEqSuggestStatus');
+
+            const normalizuj = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, ' ').trim();
+            const wiersze = () => pola.flatMap(p => p.value.split('\n')).map(normalizuj).filter(Boolean);
+
+            function pokazIkone(select) {
+                const podglad = select.closest('.wz-eq-slot').querySelector('.wz-eq-slot-preview');
+                const opcja = katalog[select.value];
+                podglad.classList.toggle('pusty', !opcja);
+                podglad.innerHTML = opcja ? opcja.icon : '<i data-lucide="star" style="width:22px;height:22px"></i>';
+                if (window.lucide) window.lucide.createIcons();
+            }
+            function odswiezLiczniki() {
+                const n = wiersze().length;
+                licznik.textContent = n + (n === 1 ? ' pozycja' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' pozycje' : ' pozycji'));
+                licznikWyr.textContent = sloty.filter(s => s.value).length + ' / 6';
+            }
+            function zaproponuj() {
+                const lista = wiersze();
+                const trafione = Object.keys(katalog).filter(k => {
+                    if (!katalog[k].find) return false;
+                    const wzor = new RegExp(katalog[k].find);
+                    return lista.some(w => wzor.test(w));
+                });
+                if (!trafione.length) {
+                    status.textContent = 'Najpierw wklej pełne wyposażenie powyżej, z niego dobiorę 6 pozycji.';
+                    return;
+                }
+                const wybrane = [];
+                kolejnosc.forEach(grupa => {
+                    const klucz = grupa.find(k => trafione.includes(k));
+                    if (klucz && wybrane.length < 6) wybrane.push(klucz);
+                });
+                trafione.forEach(k => { if (wybrane.length < 6 && !wybrane.includes(k)) wybrane.push(k); });
+                sloty.forEach((s, i) => { s.value = wybrane[i] || ''; pokazIkone(s); });
+                odswiezLiczniki();
+                status.textContent = wybrane.length === 6
+                    ? 'Dobrałem 6 pozycji z wyposażenia. Możesz je zmienić.'
+                    : 'Dobrałem ' + wybrane.length + ' z wyposażenia, resztę wybierz z listy.';
+                sloty[0].dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            root.addEventListener('change', e => { if (e.target.matches('.wz-eq-slot-select')) { pokazIkone(e.target); odswiezLiczniki(); } });
+            pola.forEach(p => p.addEventListener('input', odswiezLiczniki));
+            document.getElementById('wzEqSuggest').addEventListener('click', zaproponuj);
+            odswiezLiczniki();
         })();
         </script>
     </div>
+</div>
 
+{{-- ╔══════════════════════════════════════════════════════════════╗
+     ║  KROK 6 — Stan techniczny                                       ║
+     ╚══════════════════════════════════════════════════════════════╝ --}}
+<div class="wz-step" data-step="6">
     <div class="wz-section">
         <div class="wz-section-header">
-            <div class="wz-section-badge"><i data-lucide="list-checks" style="width:16px;height:16px"></i></div>
-            <div><div class="wz-section-title">Wyposażenie</div><div class="wz-section-subtitle">Wpisz elementy wyposażenia — jeden na linię</div></div>
+            <div class="wz-section-badge"><i data-lucide="wrench" style="width:16px;height:16px"></i></div>
+            <div><div class="wz-section-title">Stan techniczny</div><div class="wz-section-subtitle">Wybierz status każdego z elementów. Opcjonalna notatka pojawi się przy żółtym lub czerwonym statusie.</div></div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
-            @foreach($eqCategories as $key => $label)
-            <span style="display:inline-flex;align-items:center;padding:6px 14px;background:var(--bg);border:1px solid var(--border-l);border-radius:50px;font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer" onclick="document.getElementById('eq_{{$key}}').focus()">{{ $label }}</span>
-            @endforeach
-        </div>
-        @foreach($eqCategories as $key => $label)
-        <div class="wz-field" style="margin-bottom:16px">
-            <label>{{ $label }}</label>
-            <textarea name="equipment[{{ $key }}]" id="eq_{{$key}}" rows="4" style="min-height:80px" placeholder="Wpisz elementy, jeden na linię...">{{ $eqToText($equipment[$key] ?? []) }}</textarea>
+        @php
+            // Pre-resolve every row through the same helper the public view uses
+            // so legacy free-text saves (e.g. "Sprawny") preload as the correct status.
+            $resolved = [];
+            foreach ($techCategories as $tcKey => $tcLabel) {
+                $resolved[$tcKey] = \App\Helpers\CarLabels::techStatus($technicalConditions[$tcKey] ?? null);
+            }
+        @endphp
+        @foreach($techCategories as $key => $label)
+        @php $row = $resolved[$key]; @endphp
+        <div class="wz-tech-row">
+            <div class="wz-tech-row-head">
+                <span class="wz-tech-row-label">{{ $label }}</span>
+                <span class="wz-tech-status">
+                    <label>
+                        <input type="radio" name="technical_conditions[{{ $key }}][status]" value="ok" {{ $row['status'] === 'ok' ? 'checked' : '' }}>
+                        <span class="pill ok"><span class="dot ok"></span>Bez zarzutu</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="technical_conditions[{{ $key }}][status]" value="attention" {{ $row['status'] === 'attention' ? 'checked' : '' }}>
+                        <span class="pill attention"><span class="dot attention"></span>Wymaga uwagi</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="technical_conditions[{{ $key }}][status]" value="bad" {{ $row['status'] === 'bad' ? 'checked' : '' }}>
+                        <span class="pill bad"><span class="dot bad"></span>Nieprawidłowość</span>
+                    </label>
+                </span>
+            </div>
+            <input type="text" class="wz-tech-note" name="technical_conditions[{{ $key }}][note]" value="{{ $row['note'] ?? '' }}" maxlength="500" placeholder="Opcjonalna notatka (np. lekki stuk z lewej strony)">
         </div>
         @endforeach
     </div>
 </div>
 
 {{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 7 — Stan wizualny i ślady użytkowania                ║
+     ║  KROK 7 — Pomiary lakieru (CertiCheck)                          ║
      ╚══════════════════════════════════════════════════════════════╝ --}}
 <div class="wz-step" data-step="7" data-certicheck-only="1">
+    <div class="wz-section">
+        <div class="wz-section-header">
+            <div class="wz-section-badge"><i data-lucide="paintbrush" style="width:16px;height:16px"></i></div>
+            <div><div class="wz-section-title">Pomiary grubości lakieru</div><div class="wz-section-subtitle">Wartości w µm — norma fabryczna: 90–150 µm <span style="background:rgba(0,102,255,.1);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:700;letter-spacing:.4px;margin-left:6px">CERTICHECK</span></div></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;font-size:11px;font-weight:600">
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#10b981"></span> Fabryczny (90–150 µm)</span>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#f59e0b"></span> Lakierowany (150–300 µm)</span>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#ef4444"></span> Naprawa (>300 µm)</span>
+        </div>
+        @php
+        $paintPanels = ['Maska','Błotnik przedni lewy','Błotnik przedni prawy','Drzwi przednie lewe','Drzwi przednie prawe','Drzwi tylne lewe','Drzwi tylne prawe','Klapa bagażnika','Dach','Próg lewy','Próg prawy','Zderzak przedni','Zderzak tylny'];
+        @endphp
+        <div class="wz-grid-3">
+            @foreach($paintPanels as $pi => $panel)
+            @php
+                $pmRaw = $paintMeasurements[$pi] ?? null;
+                $pmVal = $pmValue($pmRaw);                  // safe for nested array OR plain scalar
+                $pmAreaVal = $pmArea($pmRaw, $panel);      // prefer stored area label, fall back to panel name
+            @endphp
+            <div class="wz-field" style="margin-bottom:10px">
+                <label style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:50%;background:{{ is_numeric($pmVal) ? ((int)$pmVal <= 150 ? '#10b981' : ((int)$pmVal <= 300 ? '#f59e0b' : '#ef4444')) : '#d1d5db' }}"></span>
+                    {{ $panel }}
+                </label>
+                <input type="hidden" name="paint_measurements[{{ $pi }}][area]" value="{{ $pmAreaVal }}">
+                <input type="number" name="paint_measurements[{{ $pi }}][value]" value="{{ $pmVal }}" min="0" max="2000" step="1" placeholder="µm" oninput="wzPaintColor(this)">
+            </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+{{-- ╔══════════════════════════════════════════════════════════════╗
+     ║  KROK 8 — Koła i opony (CertiCheck)                             ║
+     ╚══════════════════════════════════════════════════════════════╝ --}}
+<div class="wz-step" data-step="8" data-certicheck-only="1">
+    <div class="wz-section">
+        <div class="wz-section-header">
+            <div class="wz-section-badge"><i data-lucide="circle-dot" style="width:16px;height:16px"></i></div>
+            <div><div class="wz-section-title">Opony i bieżnik</div><div class="wz-section-subtitle">Dodaj zestawy opon z informacją o stanie <span style="background:rgba(0,102,255,.1);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:700;letter-spacing:.4px;margin-left:6px">CERTICHECK</span></div></div>
+        </div>
+        <div id="wzTireSetsList">
+            @forelse($existingTireSets as $ti => $ts)
+            <div class="repeater-item" data-idx="{{ $ti }}" style="background:#fafafb;border:1px solid var(--border-l);border-radius:10px;padding:14px;margin-bottom:12px">
+                <div class="wz-grid-3" style="margin-bottom:10px">
+                    <div class="wz-field"><label>Numer zestawu</label><input type="number" name="tire_sets[{{ $ti }}][set_number]" value="{{ $ts->set_number ?? $ti+1 }}" min="1"></div>
+                    <div class="wz-field"><label>Typ opon</label><input type="text" name="tire_sets[{{ $ti }}][tire_type]" value="{{ $ts->tire_type }}" placeholder="Letnie / Zimowe / Całoroczne"></div>
+                    <div class="wz-field"><label>Felgi</label><input type="text" name="tire_sets[{{ $ti }}][rim]" value="{{ $ts->rim }}" placeholder="Aluminiowe 18''"></div>
+                </div>
+                <div class="wz-grid-2" style="margin-bottom:10px">
+                    <div class="wz-field"><label>Uwagi</label><input type="text" name="tire_sets[{{ $ti }}][notes]" value="{{ $ts->notes }}"></div>
+                    <div style="display:flex;align-items:center;gap:10px;padding-top:20px">
+                        <label class="wz-inline-label"><input type="hidden" name="tire_sets[{{ $ti }}][is_mounted]" value="0"><input type="checkbox" name="tire_sets[{{ $ti }}][is_mounted]" value="1" {{ $ts->is_mounted?'checked':'' }}> Obecnie zamontowane</label>
+                    </div>
+                </div>
+                <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">Bieżnik poszczególnych kół</div>
+                <div class="wz-grid-4">
+                    @foreach(['front_left'=>'Przód L','front_right'=>'Przód P','rear_left'=>'Tył L','rear_right'=>'Tył P'] as $pos => $posLabel)
+                    @php $tire = $ts->tires->firstWhere('position',$pos); @endphp
+                    <div class="wz-field">
+                        <label>{{ $posLabel }}</label>
+                        <input type="hidden" name="tire_sets[{{ $ti }}][tires][{{ $pos }}][position]" value="{{ $pos }}">
+                        <input type="text" name="tire_sets[{{ $ti }}][tires][{{ $pos }}][tread_depth]" value="{{ $tire?->tread_depth }}" placeholder="mm" style="margin-bottom:6px">
+                        <input type="text" name="tire_sets[{{ $ti }}][tires][{{ $pos }}][condition]" value="{{ is_array($tire?->condition) ? implode(', ', $tire->condition) : $tire?->condition }}" placeholder="Stan">
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @empty
+            <div class="repeater-item" data-idx="0" style="background:#fafafb;border:1px solid var(--border-l);border-radius:10px;padding:14px;margin-bottom:12px">
+                <div class="wz-grid-3" style="margin-bottom:10px">
+                    <div class="wz-field"><label>Numer zestawu</label><input type="number" name="tire_sets[0][set_number]" value="1" min="1"></div>
+                    <div class="wz-field"><label>Typ opon</label><input type="text" name="tire_sets[0][tire_type]" placeholder="Letnie / Zimowe / Całoroczne"></div>
+                    <div class="wz-field"><label>Felgi</label><input type="text" name="tire_sets[0][rim]" placeholder="Aluminiowe 18''"></div>
+                </div>
+                <div class="wz-grid-2" style="margin-bottom:10px">
+                    <div class="wz-field"><label>Uwagi</label><input type="text" name="tire_sets[0][notes]"></div>
+                    <div style="display:flex;align-items:center;gap:10px;padding-top:20px">
+                        <label class="wz-inline-label"><input type="hidden" name="tire_sets[0][is_mounted]" value="0"><input type="checkbox" name="tire_sets[0][is_mounted]" value="1" checked> Obecnie zamontowane</label>
+                    </div>
+                </div>
+                <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">Bieżnik poszczególnych kół</div>
+                <div class="wz-grid-4">
+                    @foreach(['front_left'=>'Przód L','front_right'=>'Przód P','rear_left'=>'Tył L','rear_right'=>'Tył P'] as $pos => $posLabel)
+                    <div class="wz-field">
+                        <label>{{ $posLabel }}</label>
+                        <input type="hidden" name="tire_sets[0][tires][{{ $pos }}][position]" value="{{ $pos }}">
+                        <input type="text" name="tire_sets[0][tires][{{ $pos }}][tread_depth]" placeholder="mm" style="margin-bottom:6px">
+                        <input type="text" name="tire_sets[0][tires][{{ $pos }}][condition]" placeholder="Stan">
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endforelse
+        </div>
+        <button type="button" class="btn btn-outline" onclick="wzAddTireSet()" style="margin-top:8px"><i data-lucide="plus" style="width:14px;height:14px"></i> Dodaj zestaw opon</button>
+    </div>
+</div>
+
+{{-- ╔══════════════════════════════════════════════════════════════╗
+     ║  KROK 9 — Ślady użytkowania (CertiCheck)                        ║
+     ╚══════════════════════════════════════════════════════════════╝ --}}
+<div class="wz-step" data-step="9" data-certicheck-only="1">
     <div class="wz-section">
         <div class="wz-section-header">
             <div>
@@ -1867,175 +2076,9 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
 </div>
 
 {{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 8 — Stan techniczny                                  ║
+     ║  KROK 10 — SEO i publikacja                                      ║
      ╚══════════════════════════════════════════════════════════════╝ --}}
-<style>
-/* Status pill group — green / orange / red 3-state selector per item. */
-.wz-tech-status{display:inline-flex;gap:6px;flex-wrap:wrap}
-.wz-tech-status label{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:#6b7280;transition:all .15s;line-height:1.2}
-.wz-tech-status input[type=radio]{display:none}
-.wz-tech-status .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.wz-tech-status .dot.ok{background:#16a34a}
-.wz-tech-status .dot.attention{background:#f59e0b}
-.wz-tech-status .dot.bad{background:#dc2626}
-.wz-tech-status label:hover{border-color:#cbd5e1}
-.wz-tech-status input[type=radio]:checked + .pill.ok       {background:#dcfce7;border-color:#16a34a;color:#15803d}
-.wz-tech-status input[type=radio]:checked + .pill.attention{background:#fef3c7;border-color:#f59e0b;color:#b45309}
-.wz-tech-status input[type=radio]:checked + .pill.bad      {background:#fee2e2;border-color:#dc2626;color:#b91c1c}
-.wz-tech-row{padding:14px 16px;border:1px solid #eeeef0;border-radius:10px;background:#fff;margin-bottom:10px}
-.wz-tech-row-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.wz-tech-row-label{font-size:14px;font-weight:700;color:#1a1a1a}
-.wz-tech-row input.wz-tech-note{margin-top:10px;width:100%;padding:8px 10px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:12.5px;color:#1a1a1a;background:#fff}
-.wz-tech-row input.wz-tech-note:focus{outline:none;border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.1)}
-</style>
-<div class="wz-step" data-step="8">
-    <div class="wz-section">
-        <div class="wz-section-header">
-            <div class="wz-section-badge"><i data-lucide="wrench" style="width:16px;height:16px"></i></div>
-            <div><div class="wz-section-title">Stan techniczny</div><div class="wz-section-subtitle">Wybierz status każdego z elementów. Opcjonalna notatka pojawi się przy żółtym lub czerwonym statusie.</div></div>
-        </div>
-        @php
-            // Pre-resolve every row through the same helper the public view uses
-            // so legacy free-text saves (e.g. "Sprawny") preload as the correct status.
-            $resolved = [];
-            foreach ($techCategories as $tcKey => $tcLabel) {
-                $resolved[$tcKey] = \App\Helpers\CarLabels::techStatus($technicalConditions[$tcKey] ?? null);
-            }
-        @endphp
-        @foreach($techCategories as $key => $label)
-        @php $row = $resolved[$key]; @endphp
-        <div class="wz-tech-row">
-            <div class="wz-tech-row-head">
-                <span class="wz-tech-row-label">{{ $label }}</span>
-                <span class="wz-tech-status">
-                    <label>
-                        <input type="radio" name="technical_conditions[{{ $key }}][status]" value="ok" {{ $row['status'] === 'ok' ? 'checked' : '' }}>
-                        <span class="pill ok"><span class="dot ok"></span>Bez zarzutu</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="technical_conditions[{{ $key }}][status]" value="attention" {{ $row['status'] === 'attention' ? 'checked' : '' }}>
-                        <span class="pill attention"><span class="dot attention"></span>Wymaga uwagi</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="technical_conditions[{{ $key }}][status]" value="bad" {{ $row['status'] === 'bad' ? 'checked' : '' }}>
-                        <span class="pill bad"><span class="dot bad"></span>Nieprawidłowość</span>
-                    </label>
-                </span>
-            </div>
-            <input type="text" class="wz-tech-note" name="technical_conditions[{{ $key }}][note]" value="{{ $row['note'] ?? '' }}" maxlength="500" placeholder="Opcjonalna notatka (np. lekki stuk z lewej strony)">
-        </div>
-        @endforeach
-    </div>
-</div>
-
-{{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 9 — Pomiary lakieru                                  ║
-     ╚══════════════════════════════════════════════════════════════╝ --}}
-<div class="wz-step" data-step="9" data-certicheck-only="1">
-    <div class="wz-section">
-        <div class="wz-section-header">
-            <div class="wz-section-badge"><i data-lucide="paintbrush" style="width:16px;height:16px"></i></div>
-            <div><div class="wz-section-title">Pomiary grubości lakieru</div><div class="wz-section-subtitle">Wartości w µm — norma fabryczna: 90–150 µm <span style="background:rgba(0,102,255,.1);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:700;letter-spacing:.4px;margin-left:6px">CERTICHECK</span></div></div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;font-size:11px;font-weight:600">
-            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#10b981"></span> Fabryczny (90–150 µm)</span>
-            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#f59e0b"></span> Lakierowany (150–300 µm)</span>
-            <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#ef4444"></span> Naprawa (>300 µm)</span>
-        </div>
-        @php
-        $paintPanels = ['Maska','Błotnik przedni lewy','Błotnik przedni prawy','Drzwi przednie lewe','Drzwi przednie prawe','Drzwi tylne lewe','Drzwi tylne prawe','Klapa bagażnika','Dach','Próg lewy','Próg prawy','Zderzak przedni','Zderzak tylny'];
-        @endphp
-        <div class="wz-grid-3">
-            @foreach($paintPanels as $pi => $panel)
-            @php
-                $pmRaw = $paintMeasurements[$pi] ?? null;
-                $pmVal = $pmValue($pmRaw);                  // safe for nested array OR plain scalar
-                $pmAreaVal = $pmArea($pmRaw, $panel);      // prefer stored area label, fall back to panel name
-            @endphp
-            <div class="wz-field" style="margin-bottom:10px">
-                <label style="display:flex;align-items:center;gap:6px">
-                    <span style="width:8px;height:8px;border-radius:50%;background:{{ is_numeric($pmVal) ? ((int)$pmVal <= 150 ? '#10b981' : ((int)$pmVal <= 300 ? '#f59e0b' : '#ef4444')) : '#d1d5db' }}"></span>
-                    {{ $panel }}
-                </label>
-                <input type="hidden" name="paint_measurements[{{ $pi }}][area]" value="{{ $pmAreaVal }}">
-                <input type="number" name="paint_measurements[{{ $pi }}][value]" value="{{ $pmVal }}" min="0" max="2000" step="1" placeholder="µm" oninput="wzPaintColor(this)">
-            </div>
-            @endforeach
-        </div>
-    </div>
-</div>
-
-{{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 10 — Opony i bieżnik                                 ║
-     ╚══════════════════════════════════════════════════════════════╝ --}}
-<div class="wz-step" data-step="10" data-certicheck-only="1">
-    <div class="wz-section">
-        <div class="wz-section-header">
-            <div class="wz-section-badge"><i data-lucide="circle-dot" style="width:16px;height:16px"></i></div>
-            <div><div class="wz-section-title">Opony i bieżnik</div><div class="wz-section-subtitle">Dodaj zestawy opon z informacją o stanie <span style="background:rgba(0,102,255,.1);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:700;letter-spacing:.4px;margin-left:6px">CERTICHECK</span></div></div>
-        </div>
-        <div id="wzTireSetsList">
-            @forelse($existingTireSets as $ti => $ts)
-            <div class="repeater-item" data-idx="{{ $ti }}" style="background:#fafafb;border:1px solid var(--border-l);border-radius:10px;padding:14px;margin-bottom:12px">
-                <div class="wz-grid-3" style="margin-bottom:10px">
-                    <div class="wz-field"><label>Numer zestawu</label><input type="number" name="tire_sets[{{ $ti }}][set_number]" value="{{ $ts->set_number ?? $ti+1 }}" min="1"></div>
-                    <div class="wz-field"><label>Typ opon</label><input type="text" name="tire_sets[{{ $ti }}][tire_type]" value="{{ $ts->tire_type }}" placeholder="Letnie / Zimowe / Całoroczne"></div>
-                    <div class="wz-field"><label>Felgi</label><input type="text" name="tire_sets[{{ $ti }}][rim]" value="{{ $ts->rim }}" placeholder="Aluminiowe 18''"></div>
-                </div>
-                <div class="wz-grid-2" style="margin-bottom:10px">
-                    <div class="wz-field"><label>Uwagi</label><input type="text" name="tire_sets[{{ $ti }}][notes]" value="{{ $ts->notes }}"></div>
-                    <div style="display:flex;align-items:center;gap:10px;padding-top:20px">
-                        <label class="wz-inline-label"><input type="hidden" name="tire_sets[{{ $ti }}][is_mounted]" value="0"><input type="checkbox" name="tire_sets[{{ $ti }}][is_mounted]" value="1" {{ $ts->is_mounted?'checked':'' }}> Obecnie zamontowane</label>
-                    </div>
-                </div>
-                <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">Bieżnik poszczególnych kół</div>
-                <div class="wz-grid-4">
-                    @foreach(['front_left'=>'Przód L','front_right'=>'Przód P','rear_left'=>'Tył L','rear_right'=>'Tył P'] as $pos => $posLabel)
-                    @php $tire = $ts->tires->firstWhere('position',$pos); @endphp
-                    <div class="wz-field">
-                        <label>{{ $posLabel }}</label>
-                        <input type="hidden" name="tire_sets[{{ $ti }}][tires][{{ $pos }}][position]" value="{{ $pos }}">
-                        <input type="text" name="tire_sets[{{ $ti }}][tires][{{ $pos }}][tread_depth]" value="{{ $tire?->tread_depth }}" placeholder="mm" style="margin-bottom:6px">
-                        <input type="text" name="tire_sets[{{ $ti }}][tires][{{ $pos }}][condition]" value="{{ is_array($tire?->condition) ? implode(', ', $tire->condition) : $tire?->condition }}" placeholder="Stan">
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-            @empty
-            <div class="repeater-item" data-idx="0" style="background:#fafafb;border:1px solid var(--border-l);border-radius:10px;padding:14px;margin-bottom:12px">
-                <div class="wz-grid-3" style="margin-bottom:10px">
-                    <div class="wz-field"><label>Numer zestawu</label><input type="number" name="tire_sets[0][set_number]" value="1" min="1"></div>
-                    <div class="wz-field"><label>Typ opon</label><input type="text" name="tire_sets[0][tire_type]" placeholder="Letnie / Zimowe / Całoroczne"></div>
-                    <div class="wz-field"><label>Felgi</label><input type="text" name="tire_sets[0][rim]" placeholder="Aluminiowe 18''"></div>
-                </div>
-                <div class="wz-grid-2" style="margin-bottom:10px">
-                    <div class="wz-field"><label>Uwagi</label><input type="text" name="tire_sets[0][notes]"></div>
-                    <div style="display:flex;align-items:center;gap:10px;padding-top:20px">
-                        <label class="wz-inline-label"><input type="hidden" name="tire_sets[0][is_mounted]" value="0"><input type="checkbox" name="tire_sets[0][is_mounted]" value="1" checked> Obecnie zamontowane</label>
-                    </div>
-                </div>
-                <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">Bieżnik poszczególnych kół</div>
-                <div class="wz-grid-4">
-                    @foreach(['front_left'=>'Przód L','front_right'=>'Przód P','rear_left'=>'Tył L','rear_right'=>'Tył P'] as $pos => $posLabel)
-                    <div class="wz-field">
-                        <label>{{ $posLabel }}</label>
-                        <input type="hidden" name="tire_sets[0][tires][{{ $pos }}][position]" value="{{ $pos }}">
-                        <input type="text" name="tire_sets[0][tires][{{ $pos }}][tread_depth]" placeholder="mm" style="margin-bottom:6px">
-                        <input type="text" name="tire_sets[0][tires][{{ $pos }}][condition]" placeholder="Stan">
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-            @endforelse
-        </div>
-        <button type="button" class="btn btn-outline" onclick="wzAddTireSet()" style="margin-top:8px"><i data-lucide="plus" style="width:14px;height:14px"></i> Dodaj zestaw opon</button>
-    </div>
-</div>
-
-{{-- ╔══════════════════════════════════════════════════════════════╗
-     ║  STEP 11 — Podgląd i publikacja (SEO)                      ║
-     ╚══════════════════════════════════════════════════════════════╝ --}}
-<div class="wz-step" data-step="11">
+<div class="wz-step" data-step="10">
     <div class="wz-section">
         <div class="wz-section-header">
             <div class="wz-section-badge"><i data-lucide="search" style="width:16px;height:16px"></i></div>
@@ -2135,7 +2178,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
     //  STEP NAVIGATION — bridges with layout wizard.blade.php
     // ===================================================================
     let currentStep = 1;
-    const totalSteps = 11;
+    const totalSteps = 10;
 
     function showStep(n) {
         n = Math.max(1, Math.min(totalSteps, +n));

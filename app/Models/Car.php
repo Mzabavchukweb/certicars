@@ -26,7 +26,7 @@ class Car extends Model
         'interior_video_path', 'interior_frames_status', 'interior_frames_count', 'interior_frames_dir', 'interior_frames_error', 'interior_frames_meta',
         // Exterior 360° walk-around (same scrubber pipeline) — see migration add_exterior_360_video_to_cars_table.
         'exterior_video_path', 'exterior_frames_status', 'exterior_frames_count', 'exterior_frames_dir', 'exterior_frames_error', 'exterior_frames_meta',
-        'is_featured', 'is_new', 'is_sold', 'has_certicheck', 'available_now', 'home_delivery', 'has_gethelp', 'gethelp_package', 'status',
+        'description', 'is_featured', 'is_new', 'is_sold', 'has_certicheck', 'available_now', 'home_delivery', 'has_gethelp', 'gethelp_package', 'status',
         'meta_title', 'meta_description', 'focus_keyword', 'noindex',
         // Cached-brochure state — see migration add_brochure_columns_to_cars_table.
         'brochure_path', 'brochure_status', 'brochure_generated_at', 'brochure_size', 'brochure_error',

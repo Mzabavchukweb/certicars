@@ -1110,6 +1110,7 @@ class CarController extends Controller
             'service_history' => 'nullable|string|max:100',
             'is_featured' => 'nullable|boolean',
             'is_new' => 'nullable|boolean',
+            'description' => 'nullable|string|max:5000',
             'is_sold' => 'nullable|boolean',
             'has_certicheck' => 'nullable|boolean',
             'available_now' => 'nullable|boolean',
