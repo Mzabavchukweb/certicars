@@ -803,7 +803,9 @@
     .lcard-img-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eef4ff 0%,#e3ecfa 100%)}
     .lcard-img-placeholder svg{width:48px;height:48px;stroke:#94a3b8;stroke-width:1.4;fill:none;opacity:.55}
 
-    .lcard-badge-top{position:absolute;top:10px;left:10px;background:#f97316;color:#fff;font-size:10px;font-weight:800;padding:4px 9px;border-radius:5px;letter-spacing:.4px;text-transform:uppercase;z-index:2;box-shadow:0 1px 3px rgba(249,115,22,.3)}
+    .lcard-badges{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+    .lcard-badge-top{background:#f97316;color:#fff;font-size:10px;font-weight:800;padding:4px 9px;border-radius:5px;letter-spacing:.4px;text-transform:uppercase;box-shadow:0 1px 3px rgba(249,115,22,.3)}
+    .lcard-badge-new{background:#0066ff;box-shadow:0 1px 3px rgba(0,102,255,.3)}
 
     .lcard-fav{position:absolute;top:8px;right:8px;width:34px;height:34px;background:rgba(255,255,255,.95);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:2}
     .lcard-fav:hover{background:#fff;transform:scale(1.08)}

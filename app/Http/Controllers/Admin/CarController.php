@@ -1109,6 +1109,7 @@ class CarController extends Controller
             'aso_serviced' => 'nullable|string|max:100',
             'service_history' => 'nullable|string|max:100',
             'is_featured' => 'nullable|boolean',
+            'is_new' => 'nullable|boolean',
             'is_sold' => 'nullable|boolean',
             'has_certicheck' => 'nullable|boolean',
             'available_now' => 'nullable|boolean',
@@ -1200,7 +1201,7 @@ class CarController extends Controller
 
         // Kolumny boolean sa NOT NULL z domyslnym false — pusty select ("— wybierz —")
         // przychodzi jako null i wywalal INSERT/UPDATE calego auta.
-        foreach (['is_imported', 'available_now', 'home_delivery', 'has_certicheck', 'has_gethelp', 'noindex'] as $boolField) {
+        foreach (['is_imported', 'is_new', 'available_now', 'home_delivery', 'has_certicheck', 'has_gethelp', 'noindex'] as $boolField) {
             if (array_key_exists($boolField, $validated) && $validated[$boolField] === null) {
                 $validated[$boolField] = false;
             }

@@ -19,7 +19,7 @@
 <div class="lcard">
     <a href="{{ route('catalog.show', $car) }}" class="lcard-link" aria-label="{{ $car->title }}"></a>
 
-    {{-- Image area: hero photo + featured badge + favorite + photo count --}}
+    {{-- Image area: hero photo + badges (Wyróżnione, Nowość) + favorite + photo count --}}
     <div class="lcard-img">
         @if($car->primaryImage)
             <img src="{{ $car->primaryImage->url }}" alt="{{ $car->primaryImage->alt }}" loading="lazy"
@@ -31,8 +31,11 @@
                 <x-icon name="car" size="40"/>
             </div>
 
-        @if($car->is_featured)
-            <div class="lcard-badge-top">Wyróżnione</div>
+        @if($car->is_featured || $car->is_new)
+            <div class="lcard-badges">
+                @if($car->is_featured)<span class="lcard-badge-top">Wyróżnione</span>@endif
+                @if($car->is_new)<span class="lcard-badge-top lcard-badge-new">Nowość</span>@endif
+            </div>
         @endif
 
         @php $imgCount = $car->images->count(); @endphp
