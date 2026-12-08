@@ -35,6 +35,12 @@ Route::get('/o-nas', [PageController::class, 'about'])->name('about');
 Route::get('/kontakt', [PageController::class, 'contact'])->name('contact');
 Route::post('/kontakt', [PageController::class, 'contactSubmit'])->middleware('throttle:5,1')->name('contact.submit');
 Route::get('/certicheck', [PageController::class, 'certicheckLanding'])->name('certicheck.landing');
+// Strony pod frazy z Ahrefs (8.12.2026): Szczecin, auta dostawcze, poradniki
+Route::get('/samochody-uzywane-szczecin', [\App\Http\Controllers\SeoPageController::class, 'szczecin'])->name('seo.szczecin');
+Route::get('/samochody-dostawcze-uzywane', [\App\Http\Controllers\SeoPageController::class, 'dostawcze'])->name('seo.dostawcze');
+Route::get('/poradniki', [\App\Http\Controllers\SeoPageController::class, 'guides'])->name('guides');
+Route::get('/poradniki/{slug}', [\App\Http\Controllers\SeoPageController::class, 'guide'])->name('guide');
+Route::get('/llms.txt', [\App\Http\Controllers\SeoPageController::class, 'llms'])->name('llms');
 Route::get('/polityka-prywatnosci', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/regulamin', [PageController::class, 'terms'])->name('terms');
 Route::get('/pliki-cookies', [PageController::class, 'cookies'])->name('cookies');

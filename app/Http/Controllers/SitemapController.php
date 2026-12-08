@@ -60,7 +60,14 @@ class SitemapController extends Controller
             ['loc' => url('/certicheck'),'priority' => '0.7', 'changefreq' => 'monthly'],
             ['loc' => url('/o-nas'),     'priority' => '0.5', 'changefreq' => 'monthly'],
             ['loc' => url('/kontakt'),   'priority' => '0.6', 'changefreq' => 'monthly'],
+            // Strony pod frazy z Ahrefs i poradniki (8.12.2026)
+            ['loc' => url('/samochody-uzywane-szczecin'),   'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => url('/samochody-dostawcze-uzywane'),  'priority' => '0.7', 'changefreq' => 'daily'],
+            ['loc' => url('/poradniki'),                    'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
+        foreach (array_keys(\App\Http\Controllers\SeoPageController::GUIDES) as $slug) {
+            $urls[] = ['loc' => url('/poradniki/' . $slug), 'priority' => '0.6', 'changefreq' => 'monthly'];
+        }
         // /obserwowane celowo pominiete — noindex (lista zyje w localStorage).
 
         foreach ($cars as $car) {

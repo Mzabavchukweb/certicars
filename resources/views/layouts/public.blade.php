@@ -622,7 +622,10 @@
                 <ul class="footer-nav-list">
                     <li><a href="{{ route('home') }}"><x-icon name="chevron-right" size="11"/>Strona główna</a></li>
                     <li><a href="{{ route('catalog') }}"><x-icon name="chevron-right" size="11"/>Oferta samochodów</a></li>
+                    <li><a href="{{ route('seo.szczecin') }}"><x-icon name="chevron-right" size="11"/>Auta używane pod Szczecinem</a></li>
+                    <li><a href="{{ route('seo.dostawcze') }}"><x-icon name="chevron-right" size="11"/>Samochody dostawcze</a></li>
                     <li><a href="{{ route('certicheck.landing') }}"><x-icon name="chevron-right" size="11"/>CertiCheck</a></li>
+                    <li><a href="{{ route('guides') }}"><x-icon name="chevron-right" size="11"/>Poradniki</a></li>
                     <li><a href="{{ route('about') }}"><x-icon name="chevron-right" size="11"/>Jak wygląda zakup</a></li>
                     <li><a href="{{ route('about') }}"><x-icon name="chevron-right" size="11"/>O nas</a></li>
                     <li><a href="{{ route('contact') }}"><x-icon name="chevron-right" size="11"/>Kontakt</a></li>
