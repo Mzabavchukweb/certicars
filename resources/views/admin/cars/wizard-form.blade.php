@@ -1531,7 +1531,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
     <div class="wz-section">
         <div class="wz-section-header">
             <div>
-                <div class="wz-section-title" style="font-size:22px">3. Historia pojazdu</div>
+                <div class="wz-section-title" style="font-size:22px">Historia pojazdu</div>
                 <div class="wz-section-subtitle">Podaj dostępne informacje o historii pojazdu. Dane te będą widoczne w kafelku „Historia pojazdu" w ogłoszeniu.</div>
             </div>
         </div>
@@ -1593,7 +1593,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
     <div class="wz-section">
         <div class="wz-section-header">
             <div>
-                <div class="wz-section-title" style="font-size:22px">4. Dokumenty i formalności</div>
+                <div class="wz-section-title" style="font-size:22px">Dokumenty i formalności</div>
                 <div class="wz-section-subtitle">Te informacje będą widoczne w kafelku „Dokumenty i formalności” w ogłoszeniu.</div>
             </div>
         </div>
@@ -1644,7 +1644,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
     <div class="wz-section">
         <div class="wz-section-header">
             <div>
-                <div class="wz-section-title" style="font-size:22px">5. Serwis i przeglądy</div>
+                <div class="wz-section-title" style="font-size:22px">Serwis i przeglądy</div>
                 <div class="wz-section-subtitle">Te informacje będą widoczne w kafelku „Serwis i przeglądy” w ogłoszeniu.</div>
             </div>
         </div>
