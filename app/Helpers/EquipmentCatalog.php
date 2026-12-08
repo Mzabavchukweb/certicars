@@ -69,7 +69,7 @@ class EquipmentCatalog
         'air_auto_2zone'      => ['label' => 'Klimatyzacja dwustrefowa',            'icon' => 'snowflake',      'group' => 'comfort', 'find' => 'dwustref|2 ?stref'],
         'air_3zone'           => ['label' => 'Klimatyzacja trzystrefowa',           'icon' => 'snowflake',      'group' => 'comfort', 'find' => 'trzystref|trojstref|3 ?stref'],
         'air_4zone'           => ['label' => 'Klimatyzacja czterostrefowa',         'icon' => 'snowflake',      'group' => 'comfort', 'find' => 'czterostref|4 ?stref'],
-        'heated_seats'        => ['label' => 'Podgrzewane fotele przednie',         'icon' => 'flame',          'group' => 'comfort', 'find' => '(podgrzew|grzan|ogrzew)\w* (przedni\w* )?fotel|fotel\w* (przedni\w* )?(z )?(podgrzew|ogrzew)|podgrzewanie foteli'],
+        'heated_seats'        => ['label' => 'Podgrzewane fotele przednie',         'icon' => 'flame',          'group' => 'comfort', 'find' => '(podgrzew|grzan|ogrzew)\w* (przedni\w* )?(fotel|siedzen)|fotel\w* (przedni\w* )?(z )?(podgrzew|ogrzew)|podgrzewanie foteli'],
         'heated_rear_seats'   => ['label' => 'Podgrzewana tylna kanapa',            'icon' => 'flame',          'group' => 'comfort', 'find' => '(podgrzew|grzan)\w* (tyln\w* )?(kanap|fotel\w* tyl)|kanap\w* (tyln\w* )?podgrzew'],
         'ventilated_seats'    => ['label' => 'Wentylowane fotele',                  'icon' => 'fan',            'group' => 'comfort', 'find' => 'wentyl\w* fotel|fotel\w* (przedni\w* )?(z )?wentyl|wentylacja foteli'],
         'massage_seats'       => ['label' => 'Fotele z masażem',                    'icon' => 'hand',           'group' => 'comfort', 'find' => 'masaz'],

@@ -1,5 +1,5 @@
 @extends('admin.layouts.wizard')
-@section('title','Nowy samochód')
+@section('title','Dodaj samochód')
 
 @section('wizard-form-open')
 <form method="POST" action="{{ route('admin.cars.store') }}" enctype="multipart/form-data" id="wizardForm" class="wz-form">

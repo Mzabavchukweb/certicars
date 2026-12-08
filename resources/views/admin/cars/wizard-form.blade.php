@@ -781,6 +781,34 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
     color: var(--text, #111);
 }
 
+/* ── Panel V8: wyposażenie, opis, „Wklej treść” ── */
+.v8-licznik { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: #eef4ff; color: #0064ef; font-size: 11.5px; font-weight: 700; vertical-align: 2px; }
+.v8-opcjonalnie { font-size: 12px; color: #7b8798; font-weight: 600; }
+.v8-eq-siatka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.v8-eq-pole { margin: 0; }
+.v8-eq-pole label { display: flex; align-items: center; gap: 6px; }
+.v8-eq-pole label svg, .v8-eq-pole label i { color: #0064ef; }
+.v8-eq-pole textarea { min-height: 130px; }
+.v8-eq-pole:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.v8-eq-akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.v8-btn-obrys { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid #c8dcff; border-radius: 9px; background: #fff; color: #0064ef; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.v8-btn-obrys:hover { background: #f2f7ff; }
+.v8-eq-status { font-size: 12.5px; color: #047857; font-weight: 600; }
+.v8-eq-sloty { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.v8-eq-sloty .wz-eq-slot { margin: 0; }
+.v8-eq-slot-wiersz { display: flex; align-items: center; gap: 10px; }
+.v8-eq-slot-wiersz select { flex: 1; min-width: 0; }
+.wz-eq-slot-preview { flex-shrink: 0; width: 42px; height: 42px; border-radius: 10px; background: #eff6ff; color: #0066ff; display: flex; align-items: center; justify-content: center; border: 1px solid #dbe6ff; }
+.wz-eq-slot-preview.pusty { background: #f8fafc; color: #b6c2d2; border-color: #e5eaf1; }
+.v8-pod-polem { margin-top: 6px; font-size: 12px; color: #7b8798; text-align: right; }
+.v8-wklej { margin-top: 12px; display: grid; gap: 8px; }
+.v8-wklej[hidden] { display: none; }
+.v8-wklej label { font-size: 12.5px; color: #4338ca; font-weight: 600; }
+.v8-wklej textarea { width: 100%; padding: 10px 12px; border: 1px solid #c7d2fe; border-radius: 8px; font: inherit; font-size: 13px; background: #fff; resize: vertical; }
+.v8-wklej .btn { justify-self: start; }
+@media (max-width: 700px) {
+    .v8-eq-siatka, .v8-eq-sloty { grid-template-columns: 1fr; }
+}
 /* ── Inline label ── */
 .wz-inline-label {
     display: flex;
@@ -920,11 +948,17 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
                 <div style="font-size:12px;color:#6366f1">Wklej link ogłoszenia — dane wypełnią się automatycznie (bez zdjęć)</div>
             </div>
         </div>
-        <div style="display:flex;gap:8px">
-            <input type="text" id="wzOtomotoUrl" placeholder="https://www.otomoto.pl/osobowe/oferta/..." style="flex:1;padding:10px 14px;border:1px solid #c7d2fe;border-radius:8px;font-size:13px;background:#fff">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <input type="text" id="wzOtomotoUrl" placeholder="https://www.otomoto.pl/osobowe/oferta/..." style="flex:1 1 220px;min-width:0;padding:10px 14px;border:1px solid #c7d2fe;border-radius:8px;font-size:13px;background:#fff">
             <button type="button" id="wzOtomotoBtn" class="btn" style="white-space:nowrap;padding:10px 20px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s" onclick="wzImportOtomoto()">
-                <i data-lucide="download" style="width:14px;height:14px"></i> Importuj
+                <i data-lucide="download" style="width:14px;height:14px"></i> Pobierz dane
             </button>
+            <button type="button" class="v8-btn-obrys" id="wzOtomotoPasteToggle" aria-expanded="false" aria-controls="wzOtomotoPaste"><i data-lucide="clipboard-paste" style="width:14px;height:14px"></i> Wklej treść</button>
+        </div>
+        <div id="wzOtomotoPaste" class="v8-wklej" hidden>
+            <label for="wzOtomotoText">Gdy pobranie z linku nie działa: na stronie ogłoszenia OTOMOTO zaznacz wszystko (Cmd+A albo Ctrl+A), skopiuj i wklej tutaj.</label>
+            <textarea id="wzOtomotoText" rows="6" placeholder="Wklej skopiowaną stronę ogłoszenia…"></textarea>
+            <button type="button" class="btn" id="wzOtomotoPasteBtn" style="background:#6366f1;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer">Wczytaj dane z tekstu</button>
         </div>
         <div id="wzOtomotoStatus" style="margin-top:8px;font-size:12px;display:none;font-weight:600"></div>
     </div>
@@ -3689,16 +3723,22 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
     }
 
     // ===== OTOMOTO IMPORT =====
-    window.wzImportOtomoto = async function() {
+    // Import z OTOMOTO: z linku albo (tekst != null) z wklejonej treści strony ogłoszenia — ta sama obsługa odpowiedzi.
+    window.wzImportOtomoto = async function(tekst = null) {
         const urlInput = document.getElementById('wzOtomotoUrl');
-        const btn = document.getElementById('wzOtomotoBtn');
+        const btn = document.getElementById(tekst === null ? 'wzOtomotoBtn' : 'wzOtomotoPasteBtn');
         if (!urlInput || !btn) return;
 
         const url = urlInput.value.trim();
-        if (!url || !url.includes('otomoto.pl')) {
-            wzShowImportStatus('Wklej prawidłowy link z Otomoto.pl', 'error');
+        if (tekst === null && (!url || !url.includes('otomoto.pl'))) {
+            wzShowImportStatus('Wklej prawidłowy link z Otomoto.pl albo użyj „Wklej treść”.', 'error');
             return;
         }
+        if (tekst !== null && tekst.trim().length < 50) {
+            wzShowImportStatus('Wklej całą skopiowaną stronę ogłoszenia z OTOMOTO.', 'error');
+            return;
+        }
+        const etykietaPrzycisku = btn.innerHTML;
 
         btn.disabled = true;
         btn.style.opacity = '.6';
@@ -3707,7 +3747,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
 
         try {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-            const res = await fetch('{{ route("admin.otomoto.import") }}', {
+            const res = await fetch(tekst === null ? '{{ route("admin.otomoto.import") }}' : '{{ route("admin.otomoto.paste") }}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -3715,7 +3755,7 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: JSON.stringify({ url }),
+                body: JSON.stringify(tekst === null ? { url } : { text: tekst }),
             });
 
             const result = await res.json();
@@ -3771,6 +3811,8 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
             // Text/number fields
             const step1Fields = {
                 'model': d.model,
+                'production_year': d.production_year,
+                'equipment_version': d.version,
                 'price': d.price,
                 'currency': d.currency || 'PLN',
                 'first_registration': d.first_registration,
@@ -3837,17 +3879,18 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
                     'interior': ['Apple CarPlay','Android Auto','Bluetooth','Radio','USB','Zestaw głośnomówiący','Nawigacja'],
                     'extra': ['Kabel do ładowania']
                 };
-                for (const [cat, keywords] of Object.entries(eqCategories)) {
+                // Każda pozycja trafia do pierwszej pasującej kategorii, nierozpoznane do „Dodatkowe” (wcześniej znikały).
+                const doKategorii = {};
+                d.equipment.forEach(eq => {
+                    const kat = Object.keys(eqCategories).find(cat => eqCategories[cat].some(kw => eq.toLowerCase().includes(kw.toLowerCase()))) || 'extra';
+                    (doKategorii[kat] ||= []).push(eq);
+                });
+                for (const [cat, lista] of Object.entries(doKategorii)) {
                     const textarea = document.querySelector(`textarea[name="equipment[${cat}]"]`);
                     if (!textarea) continue;
-                    const matches = d.equipment.filter(eq =>
-                        keywords.some(kw => eq.toLowerCase().includes(kw.toLowerCase()))
-                    );
-                    if (matches.length) {
-                        textarea.value = matches.join('\n');
-                        textarea.dispatchEvent(new Event('input', {bubbles:true}));
-                        filled++;
-                    }
+                    textarea.value = lista.join('\n');
+                    textarea.dispatchEvent(new Event('input', {bubbles:true}));
+                    filled++;
                 }
             }
 
@@ -3883,10 +3926,23 @@ html.wz-no-certicheck [data-certicheck-only="1"] { display: none !important; }
         } finally {
             btn.disabled = false;
             btn.style.opacity = '';
-            btn.innerHTML = '<i data-lucide="download" style="width:14px;height:14px"></i> Importuj';
+            btn.innerHTML = etykietaPrzycisku;
             if (window.lucide) lucide.createIcons();
         }
     };
+
+    // „Wklej treść”: pokazuje pole na skopiowaną stronę ogłoszenia i wczytuje z niej dane.
+    (function () {
+        const przelacznik = document.getElementById('wzOtomotoPasteToggle');
+        const panel = document.getElementById('wzOtomotoPaste');
+        if (!przelacznik || !panel) return;
+        przelacznik.addEventListener('click', () => {
+            panel.hidden = !panel.hidden;
+            przelacznik.setAttribute('aria-expanded', String(!panel.hidden));
+            if (!panel.hidden) document.getElementById('wzOtomotoText').focus();
+        });
+        document.getElementById('wzOtomotoPasteBtn').addEventListener('click', () => wzImportOtomoto(document.getElementById('wzOtomotoText').value));
+    })();
 
     function wzShowImportStatus(msg, type) {
         const el = document.getElementById('wzOtomotoStatus');

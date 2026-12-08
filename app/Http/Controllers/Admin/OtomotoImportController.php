@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -73,6 +74,84 @@ class OtomotoImportController extends Controller
                 'message' => 'Błąd techniczny podczas importu. Spróbuj ponownie.',
             ], 500);
         }
+    }
+
+    /**
+     * „Wklej treść” (panel V8): tekst skopiowany ze strony ogłoszenia OTOMOTO (Cmd+A, Cmd+C), gdy pobranie
+     * linku nie działa (OTOMOTO blokuje zapytania z serwera). Pary „etykieta, wartość” z sekcji Szczegóły
+     * idą przez to samo mapowanie co import z linku (mapParams), do tego wyposażenie, opis, cena i tytuł.
+     */
+    public function paste(Request $request)
+    {
+        $request->validate(['text' => 'required|string|max:100000']);
+
+        $wszystkie = array_map('trim', preg_split('/\R/u', $request->input('text')));   // z pustymi wierszami (akapity opisu)
+        $linie = array_values(array_filter($wszystkie, fn ($l) => $l !== ''));
+        $klucz = fn (string $etykieta) => trim(preg_replace('/[^a-z0-9]+/', '_', strtolower(Str::ascii($etykieta))), '_');
+        $aliasy = ['wersja' => 'version', 'pierwsza_rejestracja' => 'date_registration', 'importowany' => 'is_imported_car'];
+        $znane = ['marka_pojazdu', 'model_pojazdu', 'rok_produkcji', 'przebieg', 'pojemnosc_skokowa', 'moc', 'rodzaj_paliwa',
+            'skrzynia_biegow', 'naped', 'typ_nadwozia', 'kolor', 'liczba_drzwi', 'liczba_miejsc', 'vin', 'kraj_pochodzenia',
+            'liczba_wlascicieli', 'emisja_co2', 'wersja', 'pierwsza_rejestracja', 'importowany'];
+
+        $params = [];
+        foreach ($linie as $i => $linia) {
+            if (preg_match('/^([^:]{2,40}):\s*(.+)$/u', $linia, $m) && in_array($klucz($m[1]), $znane, true)) {
+                $params[$aliasy[$klucz($m[1])] ?? $klucz($m[1])] = $m[2];
+            } elseif (in_array($klucz($linia), $znane, true) && isset($linie[$i + 1])) {
+                $params[$aliasy[$klucz($linia)] ?? $klucz($linia)] ??= $linie[$i + 1];
+            }
+        }
+
+        $data = [];
+        $this->mapParams($params, $data);
+        if (isset($params['is_imported_car'])) {
+            $data['imported'] = in_array(mb_strtolower($params['is_imported_car']), ['tak', '1'], true) ? 1 : 0;
+        }
+        foreach ($linie as $linia) {
+            if (preg_match('/^(\d[\d\s]{2,})\s*(PLN|zł)/iu', $linia, $m)) {
+                $data['price'] = (int) preg_replace('/\D/', '', $m[1]);
+                break;
+            }
+        }
+        if (!empty($data['brand']) && !empty($data['model'])) {
+            // najdłuższy wiersz zaczynający się od marki i modelu, np. „Ford EcoSport 1.0 EcoBoost Titanium”
+            foreach ($linie as $linia) {
+                if (mb_stripos($linia, $data['brand'] . ' ' . $data['model']) === 0 && mb_strlen($linia) < 120
+                    && mb_strlen($linia) > mb_strlen($data['title'] ?? '')) {
+                    $data['title'] = $linia;
+                }
+            }
+        }
+
+        // Wyposażenie i opis: bloki po nagłówkach „Wyposażenie” i „Opis”, do następnego nagłówka strony.
+        $koniecBloku = ['szczegoly', 'opis', 'wyposazenie', 'lokalizacja', 'finansowanie', 'sprawdz_historie_pojazdu',
+            'zglos_naruszenie', 'podobne_ogloszenia', 'kontakt', 'pokaz_wiecej', 'pokaz_mniej', 'zobacz_wiecej'];
+        $grupyWyposazenia = ['audio_i_multimedia', 'komfort_i_dodatki', 'samochody_elektryczne', 'systemy_wspomagania_kierowcy',
+            'osiagi_i_tuning', 'bezpieczenstwo', 'wyposazenie_dodatkowe'];
+        $blok = function (string $naglowek) use ($wszystkie, $klucz, $koniecBloku): array {
+            $start = null;
+            foreach ($wszystkie as $i => $linia) {
+                if ($klucz($linia) === $naglowek) { $start = $i + 1; }
+            }
+            if ($start === null) return [];
+            $wynik = [];
+            for ($i = $start; $i < count($wszystkie) && !in_array($klucz($wszystkie[$i]), $koniecBloku, true); $i++) {
+                $wynik[] = $wszystkie[$i];
+            }
+            return $wynik;
+        };
+        $wyposazenie = array_values(array_filter($blok('wyposazenie'), fn ($l) => $l !== '' && !in_array($klucz($l), $grupyWyposazenia, true) && mb_strlen($l) <= 80));
+        if ($wyposazenie) $data['equipment'] = $wyposazenie;
+        $opis = trim(preg_replace("/\n{3,}/", "\n\n", implode("\n", $blok('opis'))));
+        if ($opis !== '') $data['description'] = $opis;
+
+        if (empty($data['brand']) && empty($data['model'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Nie znalazłem w tekście marki ani modelu. Na stronie ogłoszenia OTOMOTO zaznacz wszystko (Cmd+A), skopiuj i wklej jeszcze raz.',
+            ], 422);
+        }
+        return response()->json(['success' => true, 'data' => $data]);
     }
 
     private function extractFromNextData(string $html): array

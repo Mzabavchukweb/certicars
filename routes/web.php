@@ -118,6 +118,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // error. Admin-only via the surrounding middleware group.
     Route::get('brochures/status', [BrochurePdfController::class, 'statusOverview'])->name('admin.brochures.status');
     Route::post('otomoto-import', [OtomotoImportController::class, 'scrape'])->name('admin.otomoto.import');
+    Route::post('otomoto-import/tekst', [OtomotoImportController::class, 'paste'])->name('admin.otomoto.paste');
 
     Route::resource('brands', AdminBrandController::class)->names('admin.brands')->except(['create', 'show', 'edit']);
 

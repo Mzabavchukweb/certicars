@@ -24,7 +24,7 @@
         :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 
         /* ===================== LAYOUT GRID ===================== */
-        .wiz-shell{display:grid;grid-template-rows:60px 1fr 64px;grid-template-columns:240px 1fr 340px;height:100vh;width:100vw}
+        .wiz-shell{display:grid;grid-template-rows:60px 1fr 64px;grid-template-columns:240px minmax(0,1fr) 340px;height:100vh;width:100vw}
         .wiz-topbar{grid-column:1/-1;grid-row:1}
         .wiz-sidebar{grid-column:1;grid-row:2}
         .wiz-center{grid-column:2;grid-row:2}
@@ -114,6 +114,44 @@
         .wiz-bottombar .btn-next{background:var(--blue);color:#fff;border-color:var(--blue)}
         .wiz-bottombar .btn-next:hover{background:var(--blue-h);border-color:var(--blue-h)}
 
+
+        /* ===================== WYGLĄD V8 (projekt klienta „Panel V8”, 8.12.2026) =====================
+           Jasne tło, treść w kartach, boczne menu „Sekcje ogłoszenia” z ikonami, nagłówek kroku nad formularzem. */
+        .wiz-shell{background:#f3f6fa}
+        .wiz-topbar{border-bottom:1px solid #e2e7ef}
+        .wiz-sidebar{background:transparent;border-right:0;padding:24px 0 24px 20px}
+        .wiz-steps{flex:0 0 auto;background:#fff;border:1px solid #dfe5ee;border-radius:16px;padding:12px 8px;box-shadow:0 3px 12px rgba(28,53,82,.035)}
+        .wiz-steps::before{content:"Sekcje ogłoszenia";display:block;padding:4px 12px 10px;font-size:10.5px;font-weight:750;letter-spacing:1px;text-transform:uppercase;color:#7b8798}
+        .wiz-step{gap:10px;padding:9px 10px;margin:1px 0;border-left:0;border-radius:10px;font-size:13px;color:#52627a}
+        .wiz-step:hover{background:#f4f7fb;color:#1f2d3d}
+        .wiz-step .num{width:30px;height:30px;border-radius:9px;border:0;background:#f1f5f9;color:#52627a}
+        .wiz-step .num i,.wiz-step .num svg{width:16px;height:16px}
+        .wiz-step.active{background:#eaf2ff;color:#0064ef}
+        .wiz-step.active .num{background:#0064ef;color:#fff}
+        .wiz-step.active .name{color:#0064ef}
+        .wiz-step.completed .check{border-radius:9px;width:30px;height:30px}
+        .wiz-step.has-error{box-shadow:inset 3px 0 0 var(--red)}
+        .wiz-center{background:transparent;padding:24px 28px 40px}
+        .wiz-glowka{max-width:900px;margin:0 auto 18px}
+        .wiz-eyebrow{font-size:11px;font-weight:750;letter-spacing:1.2px;text-transform:uppercase;color:#0064ef;margin-bottom:4px}
+        .wiz-glowka h1{font-size:26px;font-weight:800;letter-spacing:-.7px;line-height:1.2;color:#111d31}
+        .wiz-preview{background:transparent;border-left:0;padding:24px 20px 24px 0}
+        .wiz-preview-header{background:#fff;border:1px solid #dfe5ee;border-bottom:0;border-radius:16px 16px 0 0;margin:0;padding:14px 16px 8px}
+        .wiz-preview-header::after{content:"";width:8px;height:8px;margin-left:auto;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #dcfce7}
+        .wiz-preview-header + *{background:#fff;border:1px solid #dfe5ee;border-top:0;border-radius:0 0 16px 16px;padding:8px 16px 16px;box-shadow:0 3px 12px rgba(28,53,82,.035)}
+        .wiz-bottombar{border-top:1px solid #e2e7ef;box-shadow:none}
+        .wiz-bottombar .btn-prev{border-color:transparent;background:transparent;color:#52627a}
+        .wiz-bottombar .btn-next{border-radius:10px;padding:11px 20px;box-shadow:0 6px 16px rgba(0,100,239,.22)}
+        @media (max-width:1100px){.wiz-sidebar{padding:16px 0 16px 12px}.wiz-preview{padding:16px 12px 16px 0}}
+        @media (max-width:900px){
+            .wiz-sidebar{padding:12px 0}
+            .wiz-steps{border:0;box-shadow:none;background:transparent;padding:0}
+            .wiz-steps::before{display:none}
+            .wiz-center{padding:18px 16px 32px}
+            .wiz-glowka h1{font-size:22px}
+        }
+        @media (max-width:600px){.wiz-next-nazwa{display:none}}
+
         /* ===================== SHARED COMPONENTS ===================== */
         .card{background:#fff;border:1px solid var(--border-l);border-radius:14px;padding:22px;margin-bottom:20px}
         .card h2{font-size:16px;font-weight:700;margin-bottom:14px;letter-spacing:-.2px}
@@ -184,11 +222,11 @@
 
         /* ===================== RESPONSIVE ===================== */
         @media(max-width:1100px){
-            .wiz-shell{grid-template-columns:240px 1fr}
+            .wiz-shell{grid-template-columns:240px minmax(0,1fr)}
             .wiz-preview{display:none}
         }
         @media(max-width:768px){
-            .wiz-shell{grid-template-columns:56px 1fr}
+            .wiz-shell{grid-template-columns:56px minmax(0,1fr)}
             .wiz-sidebar{padding:12px 0}
             .wiz-step .name{display:none}
             .wiz-step .check i{width:12px;height:12px}
@@ -205,7 +243,7 @@
             .wiz-bottombar .btn{padding:9px 12px;font-size:12px}
         }
         @media(max-width:480px){
-            .wiz-shell{grid-template-columns:1fr;grid-template-rows:56px 1fr 56px}
+            .wiz-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:56px 1fr 56px}
             .wiz-sidebar{display:none}
         }
 
@@ -327,13 +365,16 @@
                 <span class="name">SEO i publikacja</span>
             </div>
         </div>
-        </div>
 
 
     </aside>
 
     {{-- ==================== CENTER CONTENT ==================== --}}
     <main class="wiz-center" id="wizCenter">
+        <div class="wiz-glowka">
+            <div class="wiz-eyebrow">@yield('title', 'Ogłoszenie')</div>
+            <h1 id="wizStepTitle">Dane pojazdu</h1>
+        </div>
         @yield('wizard-form-open')
         @yield('wizard-content')
         @yield('wizard-form-close')
@@ -343,7 +384,7 @@
     <aside class="wiz-preview">
         <div class="wiz-preview-header">
             <i data-lucide="eye"></i>
-            Podgląd ogłoszenia
+            Podgląd na żywo
         </div>
         @yield('wizard-preview')
     </aside>
@@ -454,11 +495,7 @@ let currentStep = 1;
 const totalSteps = 10;
 const completedSteps = new Set();
 
-const stepNames = [
-    '', 'Dane pojazdu', 'Zdjęcia i media', 'Historia pojazdu',
-    'Dokumenty i formalności', 'Serwis i przeglądy', 'Wyposażenie', 'Stan wizualny',
-    'Stan techniczny', 'Pomiary lakieru', 'Opony i bieżnik', 'Podgląd i publikacja'
-];
+const stepName = n => document.querySelector('.wiz-step[data-step="' + n + '"] .name')?.textContent.trim() || '';
 
 function goToStep(n) {
     if (n < 1 || n > totalSteps) return;
@@ -482,13 +519,15 @@ function goToStep(n) {
     // Update Dalej / Opublikuj button
     const nextLabel = document.getElementById('wizNextLabel');
     const nextIcon = document.getElementById('wizNextIcon');
-    if (currentStep === totalSteps) {
-        nextLabel.textContent = 'Opublikuj';
+    const nastepny = currentStep < totalSteps ? findVisibleStep(currentStep + 1, 1) : null;
+    if (nastepny === null) {
+        nextLabel.textContent = 'Opublikuj ogłoszenie';
         nextIcon.setAttribute('data-lucide', 'send');
     } else {
-        nextLabel.textContent = 'Dalej';
+        nextLabel.innerHTML = 'Dalej<span class="wiz-next-nazwa"> · ' + stepName(nastepny) + '</span>';
         nextIcon.setAttribute('data-lucide', 'arrow-right');
     }
+    document.getElementById('wizStepTitle').textContent = stepName(currentStep);
 
     updateProgress();
 
