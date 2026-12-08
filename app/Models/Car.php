@@ -321,6 +321,12 @@ class Car extends Model
         return number_format($this->price, 0, ',', ' ') . ' ' . $symbol;
     }
 
+    /** Prawdziwy VIN: 17 znaków bez I, O i Q. Wpisy typu „Zapytaj sprzedawcę” nie są numerem. */
+    public function getHasValidVinAttribute(): bool
+    {
+        return (bool) preg_match('/^[A-HJ-NPR-Z0-9]{17}$/i', trim((string) $this->vin));
+    }
+
     public function getTitleAttribute(): string
     {
         // Wzór: Marka + Model + Wersja wyposażenia + Silnik.

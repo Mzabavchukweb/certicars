@@ -21,7 +21,7 @@
             'url' => url('/samochody/'.$car->slug),
             'brand' => ['@type' => 'Brand', 'name' => $car->brand?->name],
             'model' => $car->model,
-            'vehicleIdentificationNumber' => $car->vin,
+            'vehicleIdentificationNumber' => $car->has_valid_vin ? $car->vin : null,
             'productionDate' => $car->first_registration ?: null,
             'bodyType' => $car->body_type ?? $car->category,
             'color' => $car->color,
@@ -69,7 +69,7 @@
 @endsection
 
 @section('styles')
-.cs-wrap{padding:0 0 40px;background:#f5f5f7;min-height:100vh;overflow-x:hidden}
+.cs-wrap{padding:0 0 40px;background:#f5f5f7;min-height:100vh;overflow-x:hidden;overflow-x:clip}
 @media(max-width:1024px){.cs-wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .cs-wrap .container{max-width:1200px;padding-left:24px;padding-right:24px;box-sizing:border-box;overflow:hidden}
 .cs-wrap *,.cs-wrap *::before,.cs-wrap *::after{box-sizing:border-box}
@@ -88,6 +88,15 @@
 
 .cs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:4px;flex-wrap:wrap}
 .cs-head h1{font-size:30px;font-weight:900;letter-spacing:-.7px;color:#0a0a0a;margin:0;line-height:1.15}
+.cs-head-fakty{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14px;color:#64748b}
+.cs-head-fakty span{display:inline-flex;align-items:center;gap:6px}
+.cs-zakladki{position:sticky;top:72px;z-index:30;display:flex;gap:4px;overflow-x:auto;box-sizing:border-box;width:100%;max-width:calc(1200px - 48px);margin:0 auto 16px;padding:6px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:1px solid #eef1f6;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);scrollbar-width:none}
+.cs-zakladki::-webkit-scrollbar{display:none}
+.cs-zakladki a{flex:none;padding:9px 14px;border-radius:10px;font-size:13.5px;font-weight:700;color:#334155;text-decoration:none;white-space:nowrap}
+.cs-zakladki a:hover{background:#f1f5ff;color:#0066ff}
+#dane,#historia,#opis,#wyposazenie,#galeria{scroll-margin-top:140px}
+@media(max-width:768px){.cs-zakladki{top:64px;border-radius:0;border-left:0;border-right:0}}
+.cs-vin-zapytaj{padding:0;border:0;background:none;color:#0066ff;font:inherit;font-weight:700;cursor:pointer}
 .cs-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:#6b7280;font-weight:500;margin:0}
 .cs-meta span{display:inline-flex;align-items:center;gap:4px}
 .cs-meta svg{width:0;height:0;display:none}
@@ -1345,6 +1354,17 @@
     <div class="cs-head">
         <div style="min-width:0">
             <h1>{{ $car->title }}</h1>
+            @php
+                $fakty = array_filter([
+                    ['calendar', $car->production_year],
+                    ['gauge', $car->mileage ? number_format($car->mileage, 0, ',', ' ') . ' km' : null],
+                    ['fuel', $car->fuel_type],
+                    ['cog', $car->transmission],
+                ], fn ($f) => filled($f[1]));
+            @endphp
+            @if($fakty)
+            <div class="cs-head-fakty">@foreach($fakty as [$ikona, $wartosc])<span><x-icon :name="$ikona" size="15"/>{{ $wartosc }}</span>@endforeach</div>
+            @endif
         </div>
     </div>
 
@@ -1388,7 +1408,7 @@
             </button>
         </div>
         <!-- GALLERY MEDIA TABS (pill-style badges) -->
-        <div class="cs-gallery-tabs-wrap" role="tablist">
+        <div class="cs-gallery-tabs-wrap" role="tablist" id="galeria">
         <div class="cs-gallery-tabs">
             <button type="button" class="cs-gallery-tab active" data-gallery-filter="all" onclick="csFilterGallery(this,'all')" role="tab" aria-selected="true">
                 <x-icon name="image" size="14" :strokeWidth="1.8"/>
@@ -1645,6 +1665,10 @@
                             <x-icon name="heart" size="16" id="csFavIcon"/>
                             <span id="csFavLabel" style="visibility:hidden">Dodaj do ulubionych</span>
                         </button>
+                        <a class="cs-btn-secondary" href="{{ \App\Models\SiteSetting::values()['google_url'] ?? route('contact') }}" target="_blank" rel="noopener" style="flex:1;text-decoration:none">
+                            <x-icon name="map-pin" size="16"/>
+                            <span>Jak dojechać</span>
+                        </a>
                     </div>
                 </div>
                 <!-- CTA BUTTONS (mobile) -->
@@ -1700,6 +1724,20 @@
         </div>
         @endforeach
     </div>
+
+    {{-- Zakładki sekcji (projekt „Ogłoszenie 13”): tylko do sekcji, które to ogłoszenie ma --}}
+    @php
+        $zakladki = array_filter([
+            'dane' => 'Dane pojazdu',
+            'historia' => 'Historia i dokumenty',
+            'opis' => filled($car->description) ? 'Opis' : null,
+            'wyposazenie' => collect($car->equipment ?? [])->flatten()->filter()->isNotEmpty() || !empty($car->highlighted_equipment) ? 'Wyposażenie' : null,
+            'galeria' => in_array('ready', [$car->exterior360CustomerStatus(), $car->interior360CustomerStatus()], true) ? 'Widok 360°' : null,
+        ]);
+    @endphp
+    <nav class="cs-zakladki" aria-label="Sekcje ogłoszenia">
+        @foreach($zakladki as $kotwica => $nazwa)<a href="#{{ $kotwica }}">{{ $nazwa }}</a>@endforeach
+    </nav>
 
     {{-- =================== FINANSOWANIE + GETHELP (two-column row) =================== --}}
     @php
@@ -1798,7 +1836,7 @@
     </div>
 
     {{-- A. DANE POJAZDU — expanded by default on both desktop and mobile --}}
-    <div class="cs-data-section cs-collapsible-mobile">
+    <div class="cs-data-section cs-collapsible-mobile" id="dane">
         <div class="cs-data-header open" onclick="csToggleAccordion(this)">
             <h2><x-icon name="ph-fill:car" size="24"/>Dane pojazdu</h2>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="m6 9 6 6 6-6"/></svg>
@@ -1847,7 +1885,7 @@
                     ['ph-fill:engine',           'Silnik',               $engineVersion !== '' ? $engineVersion : $em],
                     ['mdi:piston',      'Pojemność skokowa',    $rowOk($car->engine_capacity) ? number_format((float) $car->engine_capacity, 0, '', ' ') . ' cm³' : $em],
                     ['tabler-fill:car-4wd',         'Napęd',                $drivetrain ? preg_replace('/\s*\([A-Z0-9]{2,4}\)\s*$/', '', $drivetrain) : $em],
-                    ['ph-fill:identification-card',          'VIN',                  $rowOk($car->vin) ? (substr(strtoupper($car->vin),0,12) . str_repeat('*', max(0, strlen($car->vin) - 12))) : $em],
+                    ['ph-fill:identification-card',          'VIN',                  $car->has_valid_vin ? (substr(strtoupper($car->vin),0,12) . str_repeat('*', max(0, strlen($car->vin) - 12))) : new \Illuminate\Support\HtmlString('<button type="button" class="cs-vin-zapytaj" onclick="csOpenInquiry(\'general\',\'vin_row\')">Zapytaj sprzedawcę</button>')],
                 ];
 
                 // Efficiency rows — card-eligible set. Napęd wypadł stąd bo ma
@@ -1926,7 +1964,7 @@
             ]],
         ];
     @endphp
-    <div class="cs-info-3row">
+    <div class="cs-info-3row" id="historia">
         @foreach($cards3 as $card3)
         <div class="cs-info-3card">
             <div class="cs-info-3card-head">
@@ -1988,7 +2026,7 @@
 
     {{-- D. O TYM SAMOCHODZIE — opis z kroku „Opis” w panelu (projekt V8); akapity rozdziela pusta linia --}}
     @if(filled($car->description))
-    <div class="cs-data-section">
+    <div class="cs-data-section" id="opis">
         <div class="cs-data-header open"><h2><x-icon name="ph-fill:file-text" size="24"/>O tym samochodzie</h2></div>
         <div class="cs-opis">
             @foreach(preg_split('/\R{2,}/', trim($car->description)) as $akapit)
@@ -2008,7 +2046,7 @@
         $hasEqSection = $hl->isNotEmpty() || $totalCount > 0;
     @endphp
     @if($hasEqSection)
-    <div class="cs-equip-section">
+    <div class="cs-equip-section" id="wyposazenie">
         <div class="cs-equip-head">
             <h2 class="cs-equip-title">Wyposażenie</h2>
             <p class="cs-equip-sub">Najważniejsze elementy wyposażenia tego egzemplarza</p>

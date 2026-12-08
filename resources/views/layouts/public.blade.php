@@ -111,8 +111,9 @@
             --font-body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
             --font-heading:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
         }
-        html{scroll-behavior:smooth;overflow-x:hidden}
-        body{font-family:var(--font-body);color:var(--text);background:var(--white);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;max-width:100vw}
+        /* overflow-x:clip zamiast samego hidden: hidden robi z html/body kontener przewijania i psuło przyklejony nagłówek (position:sticky); hidden zostaje dla starszych przeglądarek */
+        html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
+        body{font-family:var(--font-body);color:var(--text);background:var(--white);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;overflow-x:clip;max-width:100vw}
         h1,h2,h3,h4{font-family:var(--font-heading);letter-spacing:-.02em}
         a{color:inherit;text-decoration:none}
         img{max-width:100%;display:block}
