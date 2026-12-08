@@ -176,7 +176,8 @@
                 <div>
                     @if($car->color)<div class="cc-row"><span class="lbl">Kolor</span><span class="val">{{ $car->color }}@if($car->color_code) ({{ $car->color_code }})@endif</span></div>@endif
                     @if($car->doors)<div class="cc-row"><span class="lbl">Drzwi / Miejsca</span><span class="val">{{ $car->doors }} / {{ $car->seats ?? '—' }}</span></div>@endif
-                    @if($car->vin)<div class="cc-row"><span class="lbl">VIN</span><span class="val">{{ $car->vin }}</span></div>@endif
+                    {{-- VIN jak w ogłoszeniu: prawdziwy numer częściowo ukryty, inny wpis (np. „Zapytaj sprzedawcę”) jako link do kontaktu --}}
+                    @if($car->vin)<div class="cc-row"><span class="lbl">VIN</span><span class="val">@if($car->has_valid_vin){{ substr(strtoupper($car->vin), 0, 12) . str_repeat('*', strlen($car->vin) - 12) }}@else<a href="{{ route('contact') }}">Zapytaj sprzedawcę</a>@endif</span></div>@endif
                     @if($car->upholstery)<div class="cc-row"><span class="lbl">Tapicerka</span><span class="val">{{ $car->upholstery }}</span></div>@endif
                     @if($car->weight)<div class="cc-row"><span class="lbl">Masa własna</span><span class="val">{{ number_format($car->weight,0,'',' ') }} kg</span></div>@endif
                     @if($car->previous_owners !== null)<div class="cc-row"><span class="lbl">Poprzedni właściciele</span><span class="val">{{ $car->previous_owners }}</span></div>@endif
