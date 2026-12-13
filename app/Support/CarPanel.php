@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Dane startowe panelu dodawania i edycji auta (resources/views/admin/cars/panel.blade.php).
- * Panel sam zamienia je na swój stan i z powrotem na pola zapisu (public/admin/car-panel.js),
+ * Panel sam zamienia je na swój stan i z powrotem na pola zapisu (public/panel/car-panel.js),
  * więc tu są surowe wartości z bazy, bez tłumaczenia na etykiety.
  */
 class CarPanel

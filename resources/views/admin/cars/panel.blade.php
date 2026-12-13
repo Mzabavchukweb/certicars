@@ -14,7 +14,7 @@
 <title>{{ $car ? 'Edytuj samochód' : 'Dodaj samochód' }} · CertiCars</title>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 <link rel="preload" href="{{ asset('fonts/panel/plus-jakarta-sans-400.ttf') }}" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="{{ $asset('admin/car-panel.css') }}">
+<link rel="stylesheet" href="{{ $asset('panel/car-panel.css') }}">
 </head>
 <body>
 <a class="skip" href="#content">Przejdź do formularza</a>
@@ -50,6 +50,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="panel-data">@json($panel)</script>
-<script src="{{ $asset('admin/car-panel.js') }}"></script>
+<script src="{{ $asset('panel/car-panel.js') }}"></script>
 </body>
 </html>
