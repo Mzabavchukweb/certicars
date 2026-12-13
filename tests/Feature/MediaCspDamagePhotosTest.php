@@ -91,7 +91,8 @@ class MediaCspDamagePhotosTest extends TestCase
 
     public function test_public_show_blade_uses_accessor_for_damage_photos_not_raw_storage_path(): void
     {
-        $source = file_get_contents(base_path('resources/views/catalog/show.blade.php'));
+        // Sekcja śladów eksploatacji jest w osobnym partialu strony ogłoszenia.
+        $source = file_get_contents(base_path('resources/views/catalog/partials/stan-pojazdu.blade.php'));
 
         // Must NOT generate damage URLs via asset('storage/'.path) — broken on R2.
         $this->assertDoesNotMatchRegularExpression(

@@ -159,16 +159,6 @@ class CatalogController extends Controller
             }
         }
 
-        $prevCar = Car::available()
-            ->where('created_at', '>', $car->created_at)
-            ->orderBy('created_at', 'asc')
-            ->first(['id', 'slug']);
-
-        $nextCar = Car::available()
-            ->where('created_at', '<', $car->created_at)
-            ->orderBy('created_at', 'desc')
-            ->first(['id', 'slug']);
-
         $relatedCars = Car::with(['brand', 'images'])
             ->available()
             ->where('id', '!=', $car->id)
@@ -187,7 +177,7 @@ class CatalogController extends Controller
             $relatedCars = $relatedCars->concat($filler);
         }
 
-        return view('catalog.show', compact('car', 'relatedCars', 'prevCar', 'nextCar'));
+        return view('catalog.show', compact('car', 'relatedCars'));
     }
 
     public function certicheck(Car $car)

@@ -555,8 +555,8 @@ class PublicPagesTest extends TestCase
         $this->assertStringContainsString('Widok 360° pojazdu',     $html);
         $this->assertStringContainsString('360° z zewnątrz',         $html);
         $this->assertStringContainsString('360° wnętrza',            $html);
-        $this->assertStringContainsString('csOpenPano360(\'pano360ext\')',  $html);
-        $this->assertStringContainsString('csOpenPano360(\'pano360\')',     $html);
+        $this->assertStringContainsString('data-panorama="out"', $html);
+        $this->assertStringContainsString('data-panorama="in"',  $html);
         // Both card images must use the absolute https URL, never the /storage/... raw path.
         $this->assertStringContainsString('pano-interior.jpg', $html);
         $this->assertStringContainsString('pano-exterior.jpg', $html);
@@ -571,12 +571,10 @@ class PublicPagesTest extends TestCase
         $html = $this->get('/samochody/'.$car->slug)->assertOk()->getContent();
 
         $this->assertStringContainsString('Widok 360° pojazdu',     $html);
-        $this->assertStringContainsString('cs-pano360-row single',  $html, 'Grid must collapse to a single-column variant when only one 360 asset is present.');
-        // The card-title <h4> is unique to the new section; the gallery tab
-        // buttons up top carry the same text so we have to match the card
-        // markup specifically here.
-        $this->assertStringContainsString('<h4 class="cs-pano360-card-title">360° z zewnątrz</h4>', $html);
-        $this->assertStringNotContainsString('<h4 class="cs-pano360-card-title">360° wnętrza</h4>', $html);
+        $this->assertStringContainsString('class="tours single"', $html, 'Grid must collapse to a single-column variant when only one 360 asset is present.');
+        // Kafelki sekcji 360° mają własne id; zakładki galerii u góry niosą ten sam tekst.
+        $this->assertStringContainsString('id="tour-out"', $html);
+        $this->assertStringNotContainsString('id="tour-in"', $html);
     }
 
     // ---------------------------------------------------------------------
@@ -756,16 +754,12 @@ class PublicPagesTest extends TestCase
 
         $html = $this->get('/samochody/'.$current->slug)->assertOk()->getContent();
 
-        $this->assertStringContainsString('cs-related-section',            $html);
-        $this->assertStringContainsString('cs-related-head-ico',           $html);
-        $this->assertStringContainsString('>Podobne pojazdy</h3>',         $html);
-        $this->assertStringContainsString('Inne samochody, które mogą Cię zainteresować.', $html);
-        // Related car appears, current car is not in its own related strip.
+        $this->assertStringContainsString('class="card similar"', $html);
+        $this->assertStringContainsString('>Więcej samochodów w ofercie</h2>', $html);
         $this->assertStringContainsString('X3 Related', $html);
         // Fuel badge on the related card.
-        $this->assertStringContainsString('vcard-fuel-badge', $html);
-        // CTA wording on the card was updated to "Zobacz szczegóły".
-        $this->assertStringContainsString('Zobacz szczegóły', $html);
+        $this->assertStringContainsString('class="sug-fuel"', $html);
+        $this->assertStringContainsString('Zobacz ofertę', $html);
     }
 
     public function test_related_cars_section_excludes_current_car(): void
@@ -782,9 +776,9 @@ class PublicPagesTest extends TestCase
 
         $html = $this->get('/samochody/'.$current->slug)->assertOk()->getContent();
 
-        // The current car must never appear in its own Podobne pojazdy strip.
+        // The current car must never appear in its own related strip.
         $this->assertStringNotContainsString(
-            '<a href="' . route('catalog.show', $current) . '" class="vcard">',
+            'href="' . route('catalog.show', $current->slug) . '">Zobacz ofertę',
             $html,
             'Current car must be excluded from the related-cars strip.'
         );
@@ -796,8 +790,8 @@ class PublicPagesTest extends TestCase
         $car = $this->activeCar();
         $html = $this->get('/samochody/'.$car->slug)->assertOk()->getContent();
 
-        $this->assertStringContainsString('cs-legal-bar', $html);
-        $this->assertStringContainsString('Nie stanowią jednak oferty handlowej w rozumieniu art. 66 §1 Kodeksu cywilnego.', $html);
+        $this->assertStringContainsString('class="legal-note"', $html);
+        $this->assertStringContainsString('Ogłoszenie stanowi zaproszenie do zawarcia umowy w rozumieniu art. 71 Kodeksu cywilnego.', $html);
     }
 
     public function test_pano360_card_image_urls_never_use_raw_storage_path(): void
@@ -807,17 +801,13 @@ class PublicPagesTest extends TestCase
         $source = file_get_contents(base_path('resources/views/catalog/show.blade.php'));
 
         $this->assertDoesNotMatchRegularExpression(
-            "/cs-pano360-card-img.*asset\(\s*'storage\/'/",
+            "/asset\(\s*'storage\/'/",
             $source,
             "360 card backgrounds must use \$pano->url, never asset('storage/...')."
         );
-        // Both interior and exterior thumbnails are now computed behind
-        // $interiorThumbUrl / $exteriorThumbUrl so the view can prefer the
-        // first frame of the new Copart-style scrubber when available and
-        // fall back to the legacy equirectangular ?->url accessor. The
-        // R2-aware CarImage::url accessor is still the only source for the
-        // fallback (still grep-guarded above against asset('storage/...')).
-        $this->assertStringContainsString('$car->exteriorPano360Image?->url', $source);
-        $this->assertStringContainsString('$car->pano360Image?->url',         $source);
+        // Miniatury kafelków 360° biorą pierwszą klatkę obrotu, a bez klatek panoramę
+        // przez akcesor CarImage::url (R2), nigdy surową ścieżkę.
+        $this->assertStringContainsString('$car->exteriorPano360Image : $car->pano360Image', $source);
+        $this->assertStringContainsString('$pano?->url', $source);
     }
 }
