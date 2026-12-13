@@ -63,38 +63,26 @@ class TechnicalConditionsAdminTest extends TestCase
         $this->assertSame('bad',       $car->technical_conditions['brakes']['status']);
     }
 
-    /** 2. edit page reloads — wizard renders both legacy strings and nested shape */
+    /** 2. edit page renders for legacy and nested shapes and leaves them untouched on save */
     public function test_edit_page_reloads_legacy_and_nested_shapes(): void
     {
+        $conditions = [
+            'engine'       => 'Sprawny',
+            'transmission' => ['status' => 'attention', 'note' => 'X'],
+            'air_conditioning' => 'usterka',
+        ];
         $car = Car::create([
             'brand_id' => $this->brand->id, 'model' => 'A4', 'status' => 'active',
-            'technical_conditions' => [
-                'engine'       => 'Sprawny',                                 // legacy free-text → reads as 'ok'
-                'transmission' => ['status' => 'attention', 'note' => 'X'],  // nested shape
-                'air_conditioning' => 'usterka',                             // legacy + legacy key alias → reads as 'bad' under 'ac'
-            ],
+            'technical_conditions' => $conditions,
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.cars.edit', $car));
-        $response->assertOk();
-        $html = $response->getContent();
+        $this->actingAs($this->admin)->get(route('admin.cars.edit', $car))->assertOk();
 
-        // Each canonical key has a radio group; the resolved status is the one with `checked`.
-        $this->assertMatchesRegularExpression(
-            '/name="technical_conditions\[engine\]\[status\]" value="ok"\s+checked/',
-            $html,
-            'Legacy free-text "Sprawny" must preload as the OK radio.'
-        );
-        $this->assertMatchesRegularExpression(
-            '/name="technical_conditions\[transmission\]\[status\]" value="attention"\s+checked/',
-            $html,
-            'Nested {status:attention} must preload the attention radio.'
-        );
-        $this->assertMatchesRegularExpression(
-            '/name="technical_conditions\[ac\]\[status\]" value="bad"\s+checked/',
-            $html,
-            'Legacy "air_conditioning" key with "usterka" must alias to "ac" and preload bad radio.'
-        );
+        $this->actingAs($this->admin)
+            ->putJson(route('admin.cars.update', $car), ['brand_name' => $this->brand->name, 'model' => 'A4'])
+            ->assertOk();
+
+        $this->assertSame($conditions, $car->fresh()->technical_conditions);
     }
 
     /** 3. public page renders the three coloured status rows */

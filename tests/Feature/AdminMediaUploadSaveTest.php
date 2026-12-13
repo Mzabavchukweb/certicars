@@ -21,13 +21,11 @@ use Tests\TestCase;
  *   100MB engine videos. PHP-FPM silently dropped the request → empty form,
  *   no car, no error. 30MB videos consistently failed.
  *
- * This suite locks in the six fixes:
+ * This suite locks in the fixes:
  *   1. PHP upload_max_filesize raised to 120M (> Laravel's 100M ceiling)
  *   2. Polish validation messages for engine video size/MIME/upload
- *   3. Client-side video size guard in wizard (source check)
- *   4. handleEngineVideo uses safeStore + upload-first/delete-old-after
- *   5. Damage thumbnails use the R2-aware accessor (not asset(storage/...))
- *   6. Autosave FileList iteration via Array.from()
+ *   3. handleEngineVideo uses safeStore + upload-first/delete-old-after
+ *   4. Damage thumbnails use the R2-aware accessor (not asset(storage/...))
  */
 class AdminMediaUploadSaveTest extends TestCase
 {
@@ -131,15 +129,6 @@ class AdminMediaUploadSaveTest extends TestCase
     // FIX 3 — Client-side pre-submit guard for engine video
     // ===================================================================
 
-    public function test_wizard_form_contains_engine_video_size_guard_js(): void
-    {
-        $source = file_get_contents(base_path('resources/views/admin/cars/wizard-form.blade.php'));
-        $this->assertStringContainsString('ENGINE_VIDEO_MAX_BYTES', $source);
-        $this->assertStringContainsString('100 * 1024 * 1024', $source);
-        $this->assertStringContainsString('engine_video_file', $source);
-        $this->assertStringContainsString('Nagranie pracy silnika jest za duże', $source);
-    }
-
     // ===================================================================
     // FIX 4 — handleEngineVideo uses safeStore + upload-first
     // ===================================================================
@@ -201,27 +190,6 @@ class AdminMediaUploadSaveTest extends TestCase
     // FIX 5 — Damage thumbnails use accessor, not asset('storage/...')
     // ===================================================================
 
-    public function test_wizard_form_uses_url_accessor_for_damage_thumbnails_not_raw_storage_path(): void
-    {
-        $source = file_get_contents(base_path('resources/views/admin/cars/wizard-form.blade.php'));
-
-        // Must NOT use asset('storage/'.$dmg->image_path) — broken on R2
-        $this->assertDoesNotMatchRegularExpression(
-            "/asset\(\s*'storage\/'\s*\.\s*\\\$dmg->image_path\s*\)/",
-            $source,
-            "Damage thumbnail must use \$dmg->image_url accessor — asset('storage/...') doesn't work with R2."
-        );
-        $this->assertDoesNotMatchRegularExpression(
-            "/asset\(\s*'storage\/'\s*\.\s*\\\$dp->path\s*\)/",
-            $source,
-            "Damage photo thumbnail must use \$dp->url accessor — asset('storage/...') doesn't work with R2."
-        );
-
-        // Must USE the accessor
-        $this->assertStringContainsString('$dmg->image_url', $source);
-        $this->assertStringContainsString('$dp->url', $source);
-    }
-
     public function test_damage_image_url_accessor_returns_correct_url_for_local_path(): void
     {
         $car = Car::create([
@@ -263,30 +231,6 @@ class AdminMediaUploadSaveTest extends TestCase
     // ===================================================================
     // FIX 6 — Autosave FileList iteration via Array.from()
     // ===================================================================
-
-    public function test_wizard_autosave_uses_array_from_for_filelist_iteration(): void
-    {
-        $source = file_get_contents(base_path('resources/views/admin/layouts/wizard.blade.php'));
-
-        // Both spots that iterate file inputs MUST use Array.from(...).forEach.
-        // Without it, calling .forEach directly on a FileList throws TypeError
-        // on every submit/heartbeat → autosave silently broken when files attached.
-        $this->assertStringContainsString('Array.from(el.files || []).forEach', $source);
-        $this->assertStringContainsString('Array.from(input.files || []).forEach', $source);
-
-        // And NO unprotected file-list forEach should remain (negative lookbehind:
-        // matches the dangerous pattern only when NOT preceded by `Array.from`).
-        $this->assertDoesNotMatchRegularExpression(
-            "/(?<!Array\.from)\(el\.files\s*\|\|\s*\[\]\)\.forEach/",
-            $source,
-            "wizSerializeForm still has unprotected (el.files || []).forEach — would crash on file submit."
-        );
-        $this->assertDoesNotMatchRegularExpression(
-            "/(?<!Array\.from)\(input\.files\s*\|\|\s*\[\]\)\.forEach/",
-            $source,
-            "_diag builder still has unprotected (input.files || []).forEach — would crash on file submit."
-        );
-    }
 
     // ===================================================================
     // CROSS-FIX — full normal save flow still works (no regression)

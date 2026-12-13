@@ -556,11 +556,8 @@ class AdminCarCrudTest extends TestCase
 
     public function test_edit_page_renders_when_technical_conditions_has_nested_array_shape(): void
     {
-        // PR #2 invariant: the wizard edit page MUST NOT crash on legacy/imported
-        // nested shapes for technical_conditions. PR #23 replaced the textarea
-        // with a three-status radio pill group, but the no-crash invariant is
-        // preserved — CarLabels::techStatus() resolves any of these legacy shapes
-        // into one of {ok, attention, bad} before the form pre-selects a radio.
+        // Panel V8 nie edytuje stanu technicznego: strona edycji nie może się wywrócić
+        // na starych kształtach danych ani wysyłać tego pola do formularza.
         $car = Car::create([
             'brand_id' => $this->brand->id,
             'model'    => 'Nested Tech Repro',
@@ -576,15 +573,8 @@ class AdminCarCrudTest extends TestCase
 
         $response = $this->actingAs($this->admin)->get(route('admin.cars.edit', $car));
         $response->assertOk();
-
-        // The new radio-group markup must render for each canonical key.
-        $response->assertSee('name="technical_conditions[engine][status]"',       false);
-        $response->assertSee('name="technical_conditions[transmission][status]"', false);
-        // Legacy "OK" string status resolves to the OK radio being pre-checked.
-        $this->assertMatchesRegularExpression(
-            '/name="technical_conditions\[engine\]\[status\]" value="ok"\s+checked/',
-            $response->getContent()
-        );
+        $response->assertSee('id="panel-data"', false);
+        $response->assertDontSee('technical_conditions', false);
     }
 
     public function test_store_preserves_nested_technical_conditions_shape(): void

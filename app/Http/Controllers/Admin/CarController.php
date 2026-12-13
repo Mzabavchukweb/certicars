@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Car;
 use App\Models\ErrorLog;
+use App\Support\CarPanel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -114,8 +115,7 @@ class CarController extends Controller
 
     public function create()
     {
-        $brands = Brand::orderBy('name')->get();
-        return view('admin.cars.create', compact('brands'));
+        return view('admin.cars.panel', ['car' => null, 'panel' => CarPanel::data(null)]);
     }
 
     public function store(Request $request)
@@ -123,7 +123,6 @@ class CarController extends Controller
         $reqId   = (string) \Illuminate\Support\Str::uuid();
         $userId  = optional($request->user())->id;
         $fileCounts = $this->safeFileCounts($request);
-        $diag = $this->parseClientDiag($request);
         \Log::info('car.save.start', [
             'rid'         => $reqId,
             'op'          => 'store',
@@ -131,14 +130,10 @@ class CarController extends Controller
             'files'       => $fileCounts,
             'req_bytes'   => (int) $request->server('CONTENT_LENGTH'),
             'field_count' => count($request->all()),
-            'button'      => $diag['button'] ?? null,
-            'step'        => $diag['step'] ?? null,
-            'opened_sec'  => $diag['elapsed_sec'] ?? null,
-            'had_draft'   => $diag['had_draft'] ?? null,
         ]);
 
         try {
-            $validated = $this->validateCar($request);
+            $validated = $this->validateCar($request, null);
         } catch (\Illuminate\Validation\ValidationException $ve) {
             \Log::warning('car.save.validation_failed', [
                 'rid' => $reqId, 'op' => 'store', 'user_id' => $userId,
@@ -148,7 +143,7 @@ class CarController extends Controller
             throw $ve;
         }
         $validated = $this->processEquipment($validated);
-        unset($validated['image_alt'], $validated['active_tab']);
+        unset($validated['image_alt']);
 
         try {
             // Phase 1: DB writes inside a transaction. If anything here throws,
@@ -198,7 +193,7 @@ class CarController extends Controller
             ErrorLog::record('car.store', 'Auto zapisane, nie udało się dołączyć plików: ' . implode(', ', $imageFailures),
                 ['wskazowka' => 'Powód każdego pliku jest w osobnych wpisach „storage.move” w tym rejestrze.'], 'warning', $car->id);
         }
-        $redirect = redirect($this->editUrlWithTab($car, $request));
+        $redirect = redirect()->route('admin.cars.edit', $car);
         if ($request->expectsJson()) {
             session()->flash('success', 'Samochód został dodany.');
             if (!empty($imageFailures)) session()->flash('warning', $this->formatImageFailureMessage($imageFailures));
@@ -219,26 +214,7 @@ class CarController extends Controller
 
     public function edit(Car $car)
     {
-        $car->load('damages.photos', 'tireSets.tires', 'images', 'galleryImages', 'damageImages', 'pano360Image', 'exteriorPano360Image');
-        $brands = Brand::orderBy('name')->get();
-
-        $viewStats = [
-            'total'    => $car->views()->count(),
-            'today'    => $car->views()->whereDate('created_at', today())->count(),
-            'last_7d'  => $car->views()->where('created_at', '>=', now()->subDays(7))->count(),
-            'last_30d' => $car->views()->where('created_at', '>=', now()->subDays(30))->count(),
-        ];
-
-        $viewChart = [];
-        for ($i = 29; $i >= 0; $i--) {
-            $d = now()->subDays($i);
-            $viewChart[] = [
-                'label' => $d->format('d.m'),
-                'count' => $car->views()->whereDate('created_at', $d)->count(),
-            ];
-        }
-
-        return view('admin.cars.edit', compact('car', 'brands', 'viewStats', 'viewChart'));
+        return view('admin.cars.panel', ['car' => $car, 'panel' => CarPanel::data($car)]);
     }
 
     public function update(Request $request, Car $car)
@@ -246,7 +222,6 @@ class CarController extends Controller
         $reqId   = (string) \Illuminate\Support\Str::uuid();
         $userId  = optional($request->user())->id;
         $fileCounts = $this->safeFileCounts($request);
-        $diag = $this->parseClientDiag($request);
         \Log::info('car.save.start', [
             'rid'         => $reqId,
             'op'          => 'update',
@@ -255,14 +230,10 @@ class CarController extends Controller
             'files'       => $fileCounts,
             'req_bytes'   => (int) $request->server('CONTENT_LENGTH'),
             'field_count' => count($request->all()),
-            'button'      => $diag['button'] ?? null,
-            'step'        => $diag['step'] ?? null,
-            'opened_sec'  => $diag['elapsed_sec'] ?? null,
-            'had_draft'   => $diag['had_draft'] ?? null,
         ]);
 
         try {
-            $validated = $this->validateCar($request);
+            $validated = $this->validateCar($request, $car);
         } catch (\Illuminate\Validation\ValidationException $ve) {
             \Log::warning('car.save.validation_failed', [
                 'rid' => $reqId, 'op' => 'update', 'user_id' => $userId, 'car_id' => $car->id,
@@ -272,7 +243,7 @@ class CarController extends Controller
             throw $ve;
         }
         $validated = $this->processEquipment($validated);
-        unset($validated['image_alt'], $validated['active_tab']);
+        unset($validated['image_alt']);
 
         try {
             // DB writes wrapped — if relations sync fails, the car update + relations roll back.
@@ -317,7 +288,7 @@ class CarController extends Controller
         if (!empty($imageFailures)) {
             ErrorLog::record('car.update', 'Zmiany zapisane, nie udało się dołączyć plików: ' . implode(', ', $imageFailures), [], 'warning', $car->id);
         }
-        $redirect = redirect($this->editUrlWithTab($car, $request));
+        $redirect = redirect()->route('admin.cars.edit', $car);
         if ($request->expectsJson()) {
             session()->flash('success', 'Samochód został zaktualizowany.');
             if (!empty($imageFailures)) session()->flash('warning', $this->formatImageFailureMessage($imageFailures));
@@ -346,34 +317,6 @@ class CarController extends Controller
             if ($request->hasFile($field)) {
                 $val = $request->file($field);
                 $out[$field] = is_array($val) ? count($val) : 1;
-            }
-        }
-        return $out;
-    }
-
-    /**
-     * Parse the wizard's client-side `_diag` hidden input. Safe to log:
-     * only integers + a button-name enum + a step number. Never contains
-     * PII, passwords, secrets, or raw payload. Returns [] on any parse error
-     * (the diag is best-effort observability, not load-bearing).
-     */
-    private function parseClientDiag(Request $request): array
-    {
-        $raw = $request->input('_diag');
-        if (!is_string($raw) || $raw === '') return [];
-        $data = json_decode($raw, true);
-        if (!is_array($data)) return [];
-        $allowedKeys = ['opened_at', 'elapsed_sec', 'field_count', 'file_count', 'file_total_bytes', 'button', 'step', 'had_draft'];
-        $out = [];
-        foreach ($allowedKeys as $k) {
-            if (!array_key_exists($k, $data)) continue;
-            $v = $data[$k];
-            if ($k === 'button') {
-                $out[$k] = in_array($v, ['save', 'save_exit'], true) ? $v : null;
-            } elseif ($k === 'had_draft') {
-                $out[$k] = (bool) $v;
-            } elseif (is_numeric($v)) {
-                $out[$k] = (int) $v;
             }
         }
         return $out;
@@ -425,19 +368,6 @@ class CarController extends Controller
             ]);
             return null;
         }
-    }
-
-    private function editUrlWithTab(Car $car, Request $request): string
-    {
-        $url = route('admin.cars.edit', $car);
-        $tab = $request->input('active_tab');
-        $allowedTabs = ['basic','engine','vehicle','service','seller','equipment','condition','damages','tires','images','seo'];
-
-        if (is_string($tab) && in_array($tab, $allowedTabs, true)) {
-            $url .= '#' . $tab;
-        }
-
-        return $url;
     }
 
     public function destroy(Car $car)
@@ -1033,9 +963,17 @@ class CarController extends Controller
         return $integer ? (string) (int) round((float) $v) : $v;
     }
 
-    private function validateCar(Request $request): array
+    private function validateCar(Request $request, ?Car $car): array
     {
         $normalized = [];
+        // Panel wpisuje markę tekstem (lista podpowiedzi z bazy i z projektu V8): nowa marka trafia do tabeli marek.
+        if (filled($request->input('brand_name'))) {
+            $name = trim((string) $request->input('brand_name'));
+            $brand = Brand::where('slug', \Illuminate\Support\Str::slug($name))->first()
+                ?? Brand::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first()
+                ?? Brand::create(['name' => mb_substr($name, 0, 100)]);
+            $normalized['brand_id'] = $brand->id;
+        }
         foreach (['mileage', 'seats', 'weight', 'production_year', 'power_hp', 'power_kw', 'engine_capacity', 'last_service_mileage', 'doors'] as $f) {
             if ($request->has($f)) $normalized[$f] = self::normalizeNumber($request->input($f), true);
         }
@@ -1045,6 +983,11 @@ class CarController extends Controller
         $validated = $request->validate([
             'brand_id' => 'required|exists:brands,id',
             'model' => 'required|string|max:255',
+            'listing_title' => 'nullable|string|max:160',
+            'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'vehicle_type' => 'nullable|string|in:Osobowy,Dostawczy',
+            'pcc_exempt' => 'nullable|boolean',
+            'registration_ready' => 'nullable|boolean',
             'category' => 'nullable|string|max:100',
             'price' => 'nullable|numeric|min:0',
             'currency' => 'nullable|string|max:5',
@@ -1110,7 +1053,7 @@ class CarController extends Controller
             'service_history' => 'nullable|string|max:100',
             'is_featured' => 'nullable|boolean',
             'is_new' => 'nullable|boolean',
-            'description' => 'nullable|string|max:5000',
+            'description' => 'nullable|string|max:20000',
             'is_sold' => 'nullable|boolean',
             'has_certicheck' => 'nullable|boolean',
             'available_now' => 'nullable|boolean',
@@ -1152,8 +1095,15 @@ class CarController extends Controller
             'delete_images.*' => 'integer|exists:car_images,id',
             'image_order' => 'nullable|array',
             'image_order.*' => 'integer|exists:car_images,id',
-            'active_tab' => 'nullable|string|max:32',
             'paint_measurements' => 'nullable|array',
+            'paint_measurements.*.area' => 'required_with:paint_measurements|string|max:100',
+            'paint_measurements.*.value' => 'nullable|integer|min:0|max:10000',
+            'damages' => 'nullable|array|max:100',
+            'damages.*.description' => 'nullable|string|max:2000',
+            'damages.*.position_x' => 'nullable|numeric|min:0|max:100',
+            'damages.*.position_y' => 'nullable|numeric|min:0|max:100',
+            'tire_sets' => 'nullable|array',
+            'tire_sets.*.tires.*.tread_depth' => 'nullable|numeric|min:0|max:30',
             'technical_conditions'          => 'nullable|array',
             'technical_conditions.*'        => 'nullable',                       // accept legacy string OR new nested shape
             'technical_conditions.*.status' => 'nullable|in:ok,attention,bad',   // explicit enum when nested
@@ -1166,6 +1116,7 @@ class CarController extends Controller
             'brand_id.exists'   => 'Wybrana marka nie istnieje w systemie.',
             'model.required'    => 'Podaj model pojazdu.',
             'model.max'         => 'Model pojazdu może mieć maksymalnie 255 znaków.',
+            'slug.regex'        => 'Adres URL może zawierać tylko małe litery bez polskich znaków, cyfry i myślniki.',
             // Engine video — clear Polish error instead of empty-form reset.
             // Image upload size hits — Laravel emits "uploaded" when file size is
             // accepted by PHP but exceeds the rule's max:* (KB) value.
@@ -1198,7 +1149,18 @@ class CarController extends Controller
             'model'                => 'Model',
             'vin'                  => 'VIN',
             'first_registration'   => 'Pierwsza rejestracja',
+            'listing_title'        => 'Tytuł ogłoszenia',
+            'slug'                 => 'Slug adresu URL',
+            'description'          => 'Opis',
+            'meta_title'           => 'Meta title',
+            'meta_description'     => 'Meta description',
         ]);
+
+        if (!empty($validated['slug'])) {
+            $validated['slug'] = $this->uniqueSlug($validated['slug'], $car);
+        } else {
+            unset($validated['slug']);
+        }
 
         // Kolumny boolean sa NOT NULL z domyslnym false — pusty select ("— wybierz —")
         // przychodzi jako null i wywalal INSERT/UPDATE calego auta.
@@ -1211,6 +1173,16 @@ class CarController extends Controller
         return $validated;
     }
 
+    /** Adres z panelu; zajęty przez inne auto dostaje kolejny numer (jak przy automatycznym slugu). */
+    private function uniqueSlug(string $slug, ?Car $car): string
+    {
+        $candidate = $slug;
+        for ($i = 1; Car::where('slug', $candidate)->when($car, fn ($q) => $q->whereKeyNot($car->id))->exists(); $i++) {
+            $candidate = $slug . '-' . $i;
+        }
+        return $candidate;
+    }
+
     private function syncRelations(Car $car, Request $request): void
     {
         if ($request->has('damages')) {
@@ -1218,8 +1190,8 @@ class CarController extends Controller
             $keptIds = [];
             $uploads = $request->file('damages', []);
 
-            foreach ($request->damages as $index => $damage) {
-                if (empty($damage['area'])) continue;
+            foreach ((array) $request->input('damages', []) as $index => $damage) {
+                if (!is_array($damage) || empty($damage['area'])) continue;
 
                 $existingId = $damage['id'] ?? null;
                 $existing = $existingId ? $oldDamages->get((string) $existingId) : null;
@@ -1358,29 +1330,31 @@ class CarController extends Controller
         if ($request->has('tire_sets')) {
             DB::transaction(function () use ($car, $request) {
                 $car->tireSets()->delete();
-                foreach ($request->tire_sets as $setData) {
-                    if (!empty($setData['tire_type'])) {
-                        $set = $car->tireSets()->create([
-                            'set_number' => $setData['set_number'] ?? 1,
-                            'is_mounted' => !empty($setData['is_mounted']),
-                            'tire_type' => $setData['tire_type'],
-                            'rim' => $setData['rim'] ?? null,
-                            'notes' => $setData['notes'] ?? null,
-                        ]);
+                foreach ((array) $request->input('tire_sets', []) as $setData) {
+                    if (!is_array($setData)) continue;
+                    $tires = array_filter((array) ($setData['tires'] ?? []), fn ($t) => is_array($t) && !empty($t['position']));
+                    $hasData = $tires || collect(['tire_type', 'rim', 'rim_type', 'rim_size', 'rim_condition', 'notes'])
+                        ->contains(fn ($k) => filled($setData[$k] ?? null));
+                    if (!$hasData) continue;
 
-                        if (!empty($setData['tires'])) {
-                            foreach ($setData['tires'] as $tireData) {
-                                if (!empty($tireData['position'])) {
-                                    $set->tires()->create([
-                                        'position' => $tireData['position'],
-                                        'tread_depth' => $tireData['tread_depth'] ?? null,
-                                        'condition' => !empty($tireData['condition'])
-                                            ? array_filter(array_map('trim', explode(',', $tireData['condition'])))
-                                            : [],
-                                    ]);
-                                }
-                            }
-                        }
+                    $set = $car->tireSets()->create([
+                        'set_number'    => $setData['set_number'] ?? 1,
+                        'is_mounted'    => !empty($setData['is_mounted']),
+                        'tire_type'     => $setData['tire_type'] ?? null,
+                        'rim'           => $setData['rim'] ?? null,
+                        'rim_type'      => $setData['rim_type'] ?? null,
+                        'rim_size'      => $setData['rim_size'] ?? null,
+                        'rim_condition' => $setData['rim_condition'] ?? null,
+                        'notes'         => $setData['notes'] ?? null,
+                    ]);
+
+                    foreach ($tires as $tireData) {
+                        $condition = $tireData['condition'] ?? [];
+                        $set->tires()->create([
+                            'position'    => $tireData['position'],
+                            'tread_depth' => $tireData['tread_depth'] ?? null,
+                            'condition'   => is_array($condition) ? $condition : array_values(array_filter(array_map('trim', explode(',', (string) $condition)))),
+                        ]);
                     }
                 }
             });

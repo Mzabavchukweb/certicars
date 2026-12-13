@@ -10,13 +10,13 @@ use Illuminate\Support\Str;
 class Car extends Model
 {
     protected $fillable = [
-        'brand_id', 'model', 'slug', 'category', 'identifier',
+        'brand_id', 'model', 'listing_title', 'slug', 'category', 'identifier',
         'price', 'currency', 'price_type',
         'seller_name', 'seller_phone', 'seller_email', 'commission_note', 'reception_date',
-        'color', 'color_code', 'doors', 'seats', 'weight', 'upholstery', 'vin', 'body_type',
+        'color', 'color_code', 'doors', 'seats', 'weight', 'upholstery', 'vin', 'body_type', 'vehicle_type',
         'first_registration', 'production_year', 'mileage', 'previous_owners', 'business_use', 'number_of_keys',
         'fuel_type', 'power_hp', 'power_kw', 'engine_capacity', 'engine_version', 'transmission', 'transmission_detail', 'equipment_version', 'drivetrain',
-        'location', 'location_distance', 'source', 'is_imported', 'country_registration', 'taxation', 'imported_from', 'vehicle_history',
+        'location', 'location_distance', 'source', 'is_imported', 'country_registration', 'taxation', 'pcc_exempt', 'registration_ready', 'imported_from', 'vehicle_history',
         'last_service', 'last_service_mileage', 'last_service_scope', 'next_inspection', 'de_tech_valid_until', 'service_documentation', 'service_confirmation_type', 'odometer_status',
         'fuel_consumption', 'fuel_procedure', 'co2_emission', 'emission_class',
         'service_book', 'coc_documents', 'vehicle_folder', 'hu_au_report',
@@ -48,6 +48,8 @@ class Car extends Model
         'home_delivery' => 'boolean',
         'has_gethelp' => 'boolean',
         'noindex' => 'boolean',
+        'pcc_exempt' => 'boolean',
+        'registration_ready' => 'boolean',
         'price' => 'decimal:2',
         'reception_date' => 'date',
         'brochure_generated_at' => 'datetime',
@@ -329,6 +331,7 @@ class Car extends Model
 
     public function getTitleAttribute(): string
     {
+        if (filled($this->listing_title)) return trim($this->listing_title);
         // Wzór: Marka + Model + Wersja wyposażenia + Silnik.
         // Wersja idzie przed silnikiem, bo tak zapisuje się nazwy aut
         // ("Mercedes-Benz Klasa B 180 2.0 CDI", nie "... 2.0 CDI 180").
