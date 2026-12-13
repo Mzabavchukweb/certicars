@@ -552,6 +552,15 @@ function changed(){
   saveStatus('Niezapisane zmiany');updateLive();
 }
 const fieldTabs={brand_name:'basic',brand_id:'basic',model:'basic',listing_title:'basic',production_year:'basic',first_registration:'basic',fuel_type:'basic',engine_version:'basic',engine_capacity:'basic',power_hp:'basic',transmission:'basic',drivetrain:'basic',body_type:'basic',seats:'basic',mileage:'basic',color:'basic',vehicle_type:'basic',price:'basic',taxation:'basic',status:'basic',country_registration:'history',previous_owners:'history',number_of_keys:'history',description:'description',meta_title:'seo',meta_description:'seo',slug:'seo',paint_measurements:'paint',tire_sets:'tires',damages:'wear'};
+// Zapis z dużą liczbą zdjęć trwa kilka sekund: przyciski pokazują, że strona pracuje (do przeładowania po sukcesie).
+function busyButtons(mode,on){
+  const buttons=[['#next-tab',mode==='publish'?'Publikuję…':null],['#cc-final-save','Zapisuję…'],['.actions [data-action="save"]','Zapisuję…']];
+  for(const [sel,label] of buttons){
+    const b=$(sel);if(!b||b.hidden)continue;
+    if(on){b.dataset.html=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');if(label)b.innerHTML='<span class="cc-spin" aria-hidden="true"></span>'+label}
+    else if(b.dataset.html!==undefined){b.innerHTML=b.dataset.html;delete b.dataset.html;b.disabled=false;b.removeAttribute('aria-busy')}
+  }
+}
 async function save(mode){
   if(saving)return;
   if(uploads){toast('Trwa wysyłanie plików. Poczekaj na zakończenie.');return}
@@ -560,7 +569,7 @@ async function save(mode){
   if(mode==='publish'&&state.vehicleStatus==='preparation'){state.vehicleStatus='available';updateLive();if(current==='basic')render()}
   const body=changes();
   if(mode==='draft'&&!editing){body.status='draft';body.is_sold=false}
-  saving=true;saveStatus('Zapisywanie…');
+  saving=true;saveStatus(mode==='publish'?'Publikowanie…':'Zapisywanie…');busyButtons(mode,true);
   let res,data={};
   try{
     res=await fetch(boot.urls.save,{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-Requested-With':'XMLHttpRequest','X-CSRF-TOKEN':boot.csrf},body:JSON.stringify(body)});
@@ -576,6 +585,7 @@ async function save(mode){
     else location.assign(url.href);
     return;
   }
+  busyButtons(mode,false);
   saveStatus('Nie zapisano · spróbuj ponownie',true);
   if(res?.status===422&&data.errors){
     const errors=Object.entries(data.errors).map(([k,msgs])=>({step:fieldTabs[k.split('.')[0]]||'basic',key:{brand_name:'brand',production_year:'year',model:'model',mileage:'mileage',price:'price',power_hp:'power',engine_capacity:'capacity',seats:'seats',slug:'seoSlug',meta_title:'seoTitle',meta_description:'seoDescription',description:'description',listing_title:'listingTitle'}[k]||k,label:msgs[0]}));
