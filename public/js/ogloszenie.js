@@ -357,17 +357,16 @@
     const favs = readFavs().filter(x => x !== id);
     if (on) favs.push(id);
     try {localStorage.setItem(favKey, JSON.stringify(favs));} catch (_) {}
+    window.ccNavFavs?.();
     toast(on ? 'Samochód dodany do obserwowanych.' : 'Samochód usunięty z obserwowanych.');
   }
   function renderFavorite() {
     const saved = readFavs().includes(car.id);
     $('favorite').classList.toggle('is-favorite', saved); $('favorite').setAttribute('aria-pressed', String(saved));
     $('favorite-label').textContent = saved ? 'Obserwujesz' : 'Obserwuj';
-    $('nav-faves').classList.toggle('is-saved', saved); $('nav-faves').setAttribute('aria-pressed', String(saved));
-    $('nav-faves').setAttribute('aria-label', saved ? 'Usuń samochód z obserwowanych' : 'Obserwuj ten samochód');
   }
   const toggleFavorite = () => {setFav(car.id, !readFavs().includes(car.id)); renderFavorite();};
-  $('favorite').addEventListener('click', toggleFavorite); $('nav-faves').addEventListener('click', toggleFavorite); renderFavorite();
+  $('favorite').addEventListener('click', toggleFavorite); renderFavorite();
   all('.related-favorite').forEach(button => {
     const id = Number(button.dataset.related);
     const render = () => {const on = readFavs().includes(id); button.classList.toggle('is-saved', on); button.setAttribute('aria-pressed', String(on));};
@@ -375,12 +374,7 @@
     button.addEventListener('click', e => {e.preventDefault(); setFav(id, !readFavs().includes(id)); render();});
   });
 
-  /* ---------- Menu mobilne, dymki informacyjne, wyposażenie ---------- */
-  const menu = $('menu-toggle'), mobileNav = $('mobile-nav');
-  function closeMenu() {mobileNav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Otwórz menu');}
-  menu.addEventListener('click', () => {const open = mobileNav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');});
-  mobileNav.addEventListener('click', e => {if (e.target.closest('a')) closeMenu();});
-  document.addEventListener('keydown', e => {if (e.key === 'Escape' && mobileNav.classList.contains('open')) {closeMenu(); menu.focus();}});
+  /* ---------- Dymki informacyjne, wyposażenie ---------- */
   document.addEventListener('click', e => {all('.benefit-info[open]').forEach(info => {if (!info.contains(e.target)) info.open = false;});});
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;

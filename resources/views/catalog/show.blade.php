@@ -73,6 +73,9 @@
         ['i-spec-seats', 'Liczba miejsc', $filled($car->seats) ? $car->seats : null],
     ], fn ($r) => $filled($r[2]));
 
+    // Silnik z panelu, a gdy pole puste: pojemność w litrach i paliwo (np. „1.5 Diesel”), żeby wiersz nie znikał z siatki.
+    $engine = $filled($car->engine_version) ? $car->engine_version
+        : ($filled($car->engine_capacity) && $fuel ? number_format(round($car->engine_capacity / 1000, 1), 1, '.', '') . ' ' . $fuel : null);
     $drive = $filled($car->drivetrain) ? preg_replace('/\s*\([A-Z0-9]{2,4}\)\s*$/', '', trim((string) $car->drivetrain)) : null;
     $dataRows = array_filter([
         ['i-spec-brand', 'Marka', $brand],
@@ -80,7 +83,7 @@
         ['i-spec-year', 'Rok produkcji', $prodYear],
         ['i-spec-registration', 'Pierwsza rejestracja', $car->first_registration],
         ['i-spec-fuel', 'Paliwo', $fuel],
-        ['i-spec-engine', 'Silnik', $car->engine_version],
+        ['i-spec-engine', 'Silnik', $engine],
         ['i-spec-capacity', 'Pojemność skokowa', $filled($car->engine_capacity) ? $num($car->engine_capacity) . ' cm³' : null],
         ['i-spec-power', 'Moc', $power],
         ['i-spec-transmission', 'Skrzynia biegów', $gearbox],
@@ -238,6 +241,7 @@
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/ogloszenie/plus-jakarta-sans-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/ogloszenie/plus-jakarta-sans-700.woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('css/naglowek.css') }}?v={{ filemtime(public_path('css/naglowek.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/ogloszenie.css') }}?v={{ filemtime(public_path('css/ogloszenie.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/ogloszenie-stan.css') }}?v={{ filemtime(public_path('css/ogloszenie-stan.css')) }}">
 <script src="https://unpkg.com/lucide@1.47.0/dist/umd/lucide.min.js" defer></script>
@@ -245,11 +249,7 @@
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
 @include('catalog.partials.ikony')
-<div class="topbar" data-page-root><div class="container topbar-inner"><div class="toplinks"><a href="tel:+48515440623"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>+48 515 440 623</a><a href="mailto:{{ $mail }}"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>{{ $mail }}</a></div><div class="toplinks"><span>Pn–Pt 9:00–18:00</span><span>Sb–Nd 10:00–15:00</span><a href="{{ $mapsUrl }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Lipnik k. Stargardu</a></div></div></div>
-<header class="navshell" data-page-root><div class="container nav"><a class="brand" href="{{ route('home') }}" aria-label="CertiCars — strona główna"><span class="brand-lockup"><svg class="brand-badge" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#0066ff"/>
-                    <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg><span class="brand-wordmark">Certi<span>Cars</span></span></span><small>Sprawdzone samochody używane</small></a><nav class="navlinks" aria-label="Nawigacja główna"><a href="{{ route('home') }}">Strona główna</a><a class="active" href="{{ route('catalog') }}" aria-current="page">Oferta</a><a href="{{ route('certicheck.landing') }}">CertiCheck</a><a href="{{ route('about') }}">O nas</a><a href="{{ route('contact') }}">Kontakt</a></nav><div class="nav-actions"><button class="icon-button nav-favorite" id="nav-faves" aria-label="Obserwuj ten samochód" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button><a class="button primary" href="{{ route('catalog') }}"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Znajdź auto</a><button class="icon-button menu" id="menu-toggle" aria-controls="mobile-nav" aria-expanded="false" aria-label="Otwórz menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button></div></div><nav class="mobile-nav" id="mobile-nav" aria-label="Menu mobilne"><a href="{{ route('home') }}">Strona główna</a><a href="{{ route('catalog') }}">Oferta samochodów</a><a href="{{ route('certicheck.landing') }}">CertiCheck</a><a href="{{ route('about') }}">O nas</a><a href="{{ route('contact') }}">Kontakt</a></nav></header>
+@include('layouts.partials.naglowek')
 <main class="container main" id="main" data-page-root>
 <div class="page-actions"><nav class="crumbs" aria-label="Ścieżka strony"><a href="{{ route('catalog') }}"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg>Powrót do oferty</a><span>/</span><strong>{{ $crumb }}</strong></nav><div class="action-group"><button class="mini-btn" id="share"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Udostępnij</button></div></div>
 <div class="vehicle-heading"><div><h1 class="vehicle-title">{{ $titleMain }}@if($titleRest) <span>{{ $titleRest }}</span>@endif</h1><div class="vehicle-meta">@if($prodYear)<span><svg class="ico" aria-hidden="true"><use href="#i-spec-year"/></svg>{{ $prodYear }}</span>@endif @if($mileage)<span><svg class="ico" aria-hidden="true"><use href="#i-spec-mileage"/></svg>{{ $mileage }}</span>@endif @if($fuel)<span><svg class="ico" aria-hidden="true"><use href="#i-spec-fuel"/></svg>{{ $fuel }}</span>@endif @if($gearbox)<span><svg class="ico" aria-hidden="true"><use href="#i-spec-transmission"/></svg>{{ $gearbox }}</span>@endif</div></div></div>
@@ -368,6 +368,7 @@
 </div>
 @endif
 <script type="application/json" id="car-data">{!! json_encode($carData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) !!}</script>
+<script src="{{ asset('js/naglowek.js') }}?v={{ filemtime(public_path('js/naglowek.js')) }}" defer></script>
 <script src="{{ asset('js/ogloszenie.js') }}?v={{ filemtime(public_path('js/ogloszenie.js')) }}" defer></script>
 @include('layouts.partials.analytics')
 @include('layouts.partials.cookie-banner')

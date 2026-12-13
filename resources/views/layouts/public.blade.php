@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@700;800;900&display=swap" rel="stylesheet"></noscript>
     <script src="https://unpkg.com/lucide@1.47.0/dist/umd/lucide.min.js" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/naglowek.css') }}?v={{ filemtime(public_path('css/naglowek.css')) }}">
     <style>
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
         :root{
@@ -39,56 +40,6 @@
         .skip-link{position:absolute;left:-9999px;top:0;background:var(--blue);color:#fff;padding:12px 18px;font-weight:600;font-size:13px;z-index:9999}
         .skip-link:focus{left:0}
         .container{max-width:1200px;margin:0 auto;padding:0 24px}
-
-        /* ============ TOP BAR ============ */
-        /* Granat #0a1838 — ten sam odcien co hero i stopka. Wczesniej var(--blue). */
-        .topbar{background:#0a1838;color:rgba(255,255,255,.9);font-size:13px;font-weight:400;line-height:1;border-bottom:none}
-        .topbar-in{max-width:1200px;margin:0 auto;padding:0 24px;height:40px;display:flex;align-items:center;justify-content:space-between;gap:28px}
-        .topbar-left,.topbar-right{display:flex;align-items:center;gap:20px}
-        .topbar a,.topbar .tb-item{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.9);transition:color .15s;text-decoration:none;font-size:13px;font-weight:500}
-        .topbar a:hover{color:#fff}
-        .topbar .tb-ico{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:.9}
-        .topbar .tb-strong{color:#fff;font-weight:700;font-size:13.5px;letter-spacing:-.2px}
-        .topbar .tb-sep{width:1px;height:16px;background:rgba(255,255,255,.35)}
-        .topbar .tb-cta{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:opacity .15s}
-        .topbar .tb-cta:hover{opacity:.8}
-        .topbar .tb-cta .tb-ico{stroke:#fff;opacity:1}
-
-        /* ============ HEADER ============ */
-        .header{background:#fff;border-bottom:1px solid var(--border-l);position:sticky;top:0;z-index:100;transition:box-shadow .2s,border-color .2s}
-        .header.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.06);border-bottom-color:transparent}
-        .header-in{max-width:1200px;margin:0 auto;padding:0 24px;height:72px;display:flex;align-items:center;gap:40px}
-        /* LOGO */
-        .header-logo{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-right:auto;text-decoration:none}
-        .header-logo-badge{width:42px;height:42px;flex-shrink:0}
-        .header-logo-wordmark{font-size:26px;font-weight:900;letter-spacing:-.6px;color:#0a0a0a;line-height:1;font-family:'Inter',sans-serif}
-        .header-logo-wordmark span{color:var(--blue)}
-        .header-logo-sep{width:1px;height:36px;background:#d4d4d8;flex-shrink:0;margin:0 2px}
-        .header-logo-tagline{display:flex;flex-direction:column;gap:0;line-height:1.3}
-        .header-logo-tagline span{font-size:12px;font-weight:400;color:#9ca3af;letter-spacing:0}
-        .header-nav{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;flex-shrink:0}
-        /* `white-space:nowrap` + `flex-shrink:0` na kazdym linku - "O nas"
-           i inne 2-slowowe pozycje nigdy nie zawijaja na dwie linie.
-           Padding zmniejszony do 12px zeby wszystkie linki miescily sie
-           w top navie na tighter viewportach (1280-1440). */
-        .header-nav .nav-link{font-size:14.5px;font-weight:500;color:var(--text);padding:10px 12px;border-radius:8px;transition:color .15s,background .15s;line-height:1;white-space:nowrap;flex-shrink:0}
-        .header-nav .nav-link:hover{color:var(--blue)}
-        .header-nav .nav-link.active{color:var(--blue);font-weight:700;background:var(--blue-bg)}
-        .header-cta{background:var(--blue);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;transition:all .2s;line-height:1;flex-shrink:0;box-shadow:0 4px 14px rgba(0,102,255,.35)}
-        .header-cta i{width:15px;height:15px;stroke-width:2.4}
-        .header-cta:hover{background:var(--blue-h);color:#fff;box-shadow:0 8px 24px rgba(0,102,255,.45);transform:translateY(-1px)}
-
-        .mmb{display:none;background:none;border:none;width:42px;height:42px;align-items:center;justify-content:center;border-radius:8px;transition:background .15s;margin-left:auto}
-        .mmb:hover{background:var(--bg)}
-        .mmb-bars{position:relative;width:20px;height:14px}
-        .mmb-bars span{position:absolute;left:0;right:0;height:2px;background:#000;border-radius:2px;transition:transform .25s,top .25s,opacity .2s}
-        .mmb-bars span:nth-child(1){top:0}
-        .mmb-bars span:nth-child(2){top:6px}
-        .mmb-bars span:nth-child(3){top:12px}
-        .mmb[aria-expanded="true"] .mmb-bars span:nth-child(1){top:6px;transform:rotate(45deg)}
-        .mmb[aria-expanded="true"] .mmb-bars span:nth-child(2){opacity:0}
-        .mmb[aria-expanded="true"] .mmb-bars span:nth-child(3){top:6px;transform:rotate(-45deg)}
-        .nav-mobile{display:none}
 
 
         /* ============ FOOTER ============ */
@@ -303,45 +254,16 @@
         .section-head{margin-bottom:32px;text-align:center}
         .section-title{font-size:32px;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-.6px}
         .section-sub{font-size:16px;color:var(--text-2);max-width:640px;margin:0 auto}
-
-        /* ============ RESPONSIVE ============ */
-        @media(max-width:1024px){
-            .topbar-left .tb-hide-lg,.topbar-right .tb-hide-lg{display:none}
-            .header-nav .nav-link{padding:10px 12px;font-size:14px}
-            .header-in{gap:24px}
-        }
         @media(max-width:900px){
-            .topbar{display:none}
-            .header-cta span.hide-md{display:none}
             .section-title{font-size:26px}
         }
         @media(max-width:768px){
-            .mmb{display:flex}
-            .header-nav,.header-cta{display:none}
-            .header-in{height:64px;padding:0 20px;gap:0}
-            .header-logo{margin-right:0;min-width:0}
-            .header-logo-tagline span{font-size:10px}
-            /* Ponizej 360px dopisek przy logo rozpychal naglowek i wypychal
-               hamburgera poza ekran (cala strona jechala w prawo o 30px na
-               iPhone SE). aria-label na logo niesie te sama informacje. */
-            @media(max-width:359px){
-                .header-logo-tagline{display:none}
-            }
-            .nav-mobile{position:fixed;top:64px;left:0;right:0;bottom:0;background:#fff;padding:24px 20px;display:none;flex-direction:column;gap:4px;z-index:99;overflow-y:auto;animation:slideDown .25s ease}
-            .nav-mobile.open{display:flex}
-            .nav-mobile .nav-link{font-size:16px;padding:16px 18px;border-radius:12px;color:var(--text);font-weight:500;border:1px solid var(--border-l);display:flex;align-items:center;gap:10px}
-            .nav-mobile .nav-link.active{background:var(--blue-bg);border-color:var(--blue-bg);color:var(--blue);font-weight:600}
-            .nav-mobile-cta{margin-top:12px;background:var(--blue)!important;color:#fff!important;border:none!important;justify-content:center;font-weight:600!important}
-            .nav-mobile-contact{margin-top:auto;padding-top:24px;border-top:1px solid var(--border-l);display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--text-2)}
-            .nav-mobile-contact a{display:flex;align-items:center;gap:10px;color:var(--text-2)}
-            .nav-mobile-contact i{width:16px;height:16px;color:var(--blue)}
             /* Footer collapses to 2-col at 900px and to 1-col at 600px —
                see the dedicated footer rules above; don't re-declare here. */
             .section{padding:48px 0}
             .section-title{font-size:24px}
             .container{padding:0 20px}
         }
-        @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
         @keyframes floatPulse{0%,100%{box-shadow:0 6px 20px rgba(0,102,255,.4),0 0 0 0 rgba(0,102,255,.45)}50%{box-shadow:0 6px 20px rgba(0,102,255,.4),0 0 0 12px rgba(0,102,255,0)}}
 
         .float-call{position:fixed;bottom:24px;right:24px;width:56px;height:56px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,102,255,.4);z-index:60;animation:floatPulse 2.5s ease-in-out infinite;transition:transform .15s}
@@ -358,111 +280,7 @@
 <body>
     <a href="#main" class="skip-link">Przejdź do treści</a>
 
-    <div class="topbar" role="complementary">
-        <div class="topbar-in">
-            <div class="topbar-left">
-                <a href="tel:+48515440623">
-                    <x-icon name="phone" size="14" class="tb-ico"/>
-                    <span class="tb-strong">+48 515 440 623</span>
-                </a>
-                <span class="tb-sep"></span>
-                <a href="mailto:kontakt@certicars.pl" class="tb-hide-lg">
-                    <x-icon name="mail" size="14" class="tb-ico"/>
-                    kontakt@certicars.pl
-                </a>
-            </div>
-            <div class="topbar-right">
-                <span class="tb-item tb-hide-lg">
-                    <x-icon name="clock" size="14" class="tb-ico"/>
-                    Pn–Pt <span class="tb-strong">9:00–18:00</span>
-                    <span style="opacity:.55;margin:0 4px">·</span>
-                    Sb–Nd <span class="tb-strong">10:00–15:00</span>
-                </span>
-                <span class="tb-sep tb-hide-lg"></span>
-                <span class="tb-item">
-                    <x-icon name="map-pin" size="14" class="tb-ico"/>
-                    Lipnik
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <header class="header" id="siteHeader">
-        <div class="header-in">
-            <a href="{{ route('home') }}" class="header-logo" aria-label="CertiCars — strona główna">
-                <svg class="header-logo-badge" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#0066ff"/>
-                    <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span class="header-logo-wordmark">Certi<span>Cars</span></span>
-                <span class="header-logo-sep" aria-hidden="true"></span>
-                <span class="header-logo-tagline" aria-label="Sprawdzone samochody używane">
-                    <span>Sprawdzone</span>
-                    <span>samochody używane</span>
-                </span>
-            </a>
-
-            <nav class="header-nav" aria-label="Główna nawigacja">
-                <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home')?'active':'' }}">Strona główna</a>
-                <a href="{{ route('catalog') }}" class="nav-link {{ request()->routeIs('catalog*')?'active':'' }}">Oferta</a>
-                <a href="{{ route('certicheck.landing') }}" class="nav-link {{ request()->routeIs('certicheck.landing')?'active':'' }}">CertiCheck</a>
-                <a href="{{ route('about') }}" class="nav-link {{ request()->routeIs('about')?'active':'' }}">O nas</a>
-                <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact')?'active':'' }}">Kontakt</a>
-                <a href="{{ route('favorites') }}" class="nav-link {{ request()->routeIs('favorites')?'active':'' }}" id="navFavLink" style="display:flex;align-items:center;gap:6px">
-                    Obserwowane
-                    <span id="navFavBadge" style="display:none;background:var(--orange);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:50px;padding:0 5px;align-items:center;justify-content:center">0</span>
-                </a>
-            </nav>
-
-            <a href="{{ route('catalog') }}" class="header-cta"><i data-lucide="search" aria-hidden="true"></i> Znajdź auto</a>
-
-            <button class="mmb" type="button" aria-label="Otwórz menu" aria-expanded="false" aria-controls="navMobile" onclick="cmToggle(this)">
-                <span class="mmb-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-            </button>
-        </div>
-
-        <nav class="nav-mobile" id="navMobile" aria-label="Menu mobilne">
-            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home')?'active':'' }}">
-                <x-icon name="home" size="16"/>
-                Strona główna
-            </a>
-            <a href="{{ route('catalog') }}" class="nav-link {{ request()->routeIs('catalog*')?'active':'' }}">
-                <x-icon name="car" size="16"/>
-                Oferta samochodów
-            </a>
-            <a href="{{ route('certicheck.landing') }}" class="nav-link {{ request()->routeIs('certicheck.landing')?'active':'' }}">
-                <x-icon name="badge-check" size="16"/>
-                CertiCheck
-            </a>
-            <a href="{{ route('about') }}" class="nav-link {{ request()->routeIs('about')?'active':'' }}">
-                <x-icon name="info" size="16"/>
-                O nas
-            </a>
-            <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact')?'active':'' }}">
-                <x-icon name="phone" size="16"/>
-                Kontakt
-            </a>
-            <a href="{{ route('favorites') }}" class="nav-link" id="navMobFavLink" style="position:relative">
-                <x-icon name="heart" size="16"/>
-                Obserwowane
-                <span id="navMobFavCount" style="background:#0066ff;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 6px;margin-left:auto">0</span>
-            </a>
-            <a href="{{ route('catalog') }}" class="nav-link nav-mobile-cta">
-                <x-icon name="search" size="16"/>
-                Znajdź auto
-            </a>
-            <div class="nav-mobile-contact">
-                <a href="tel:+48515440623">
-                    <x-icon name="phone" size="16"/>
-                    +48 515 440 623
-                </a>
-                <a href="mailto:kontakt@certicars.pl">
-                    <x-icon name="mail" size="16"/>
-                    kontakt@certicars.pl
-                </a>
-            </div>
-        </nav>
-    </header>
+    @include('layouts.partials.naglowek')
 
     <main id="main">@yield('content')</main>
 
@@ -602,37 +420,8 @@
     </footer>
 
 
-    <script>
-        var _menuScrollY=0;
-        function cmToggle(btn){
-            const n=document.getElementById('navMobile');
-            const o=n.classList.toggle('open');
-            btn.setAttribute('aria-expanded',o);
-            if(o){
-                _menuScrollY=window.scrollY;
-                document.body.style.overflow='hidden';
-                document.body.style.position='fixed';
-                document.body.style.top='-'+_menuScrollY+'px';
-                document.body.style.left='0';
-                document.body.style.right='0';
-                document.body.style.width='100%';
-            }else{
-                document.body.style.overflow='';
-                document.body.style.position='';
-                document.body.style.top='';
-                document.body.style.left='';
-                document.body.style.right='';
-                document.body.style.width='';
-                window.scrollTo(0,_menuScrollY);
-            }
-        }
-        (function(){
-            const h=document.getElementById('siteHeader');
-            const onScroll=()=>{h.classList.toggle('scrolled',window.scrollY>4)};
-            window.addEventListener('scroll',onScroll,{passive:true});onScroll();
-        })();
-        window.addEventListener('DOMContentLoaded',()=>{if(window.lucide)lucide.createIcons()});
-    </script>
+    <script src="{{ asset('js/naglowek.js') }}?v={{ filemtime(public_path('js/naglowek.js')) }}"></script>
+    <script>window.addEventListener('DOMContentLoaded',()=>{if(window.lucide)lucide.createIcons()});</script>
     <script>
     // ── Ulubione (localStorage) ──────────────────────────
     const FAV_KEY = 'certicars_favs';
