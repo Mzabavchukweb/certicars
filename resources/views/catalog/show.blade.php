@@ -1908,7 +1908,7 @@
                         <span class="cs-dp-ico" aria-hidden="true"><x-icon :name="$ico" size="22" :strokeWidth="1.8"/></span>
                         <span class="cs-dp-body">
                             <span class="cs-dp-lbl">{{ $label }}</span>
-                            <span class="cs-dp-val" title="{{ $value }}">{{ $value }}</span>
+                            <span class="cs-dp-val" @unless($value instanceof \Illuminate\Contracts\Support\Htmlable) title="{{ $value }}" @endunless>{{ $value }}</span>
                         </span>
                     </div>
                 @endforeach
