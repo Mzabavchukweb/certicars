@@ -249,7 +249,7 @@
     if (!openModal) return;
     if (openModal === lightbox360) {lightboxDestroy?.(); lightboxDestroy = null;}
     openModal.classList.remove('open', 'is-open'); openModal.setAttribute('aria-hidden', 'true');
-    all('[data-page-root]').forEach(el => {el.inert = false;});
+    all('[data-page-root], .topbar, #siteHeader, #navMobile, #kontakt').forEach(el => {el.inert = false;});
     document.body.classList.remove('locked');
     openModal = null;
     returnFocus?.focus({preventScroll: true});
@@ -259,7 +259,7 @@
     if (openModal) closeModal();
     returnFocus = document.activeElement;
     openModal = el;
-    all('[data-page-root]').forEach(root => {root.inert = true;});
+    all('[data-page-root], .topbar, #siteHeader, #navMobile, #kontakt').forEach(root => {root.inert = true;});
     document.body.classList.add('locked');
     el.classList.add(el === pendingModal ? 'is-open' : 'open'); el.setAttribute('aria-hidden', 'false');
     el.querySelector('[data-close], [data-close-360], [data-close-pending]')?.focus();
