@@ -1888,6 +1888,8 @@
                     ['ph-fill:identification-card',          'VIN',                  $car->has_valid_vin ? (substr(strtoupper($car->vin),0,12) . str_repeat('*', max(0, strlen($car->vin) - 12))) : new \Illuminate\Support\HtmlString('<button type="button" class="cs-vin-zapytaj" onclick="csOpenInquiry(\'general\',\'vin_row\')">Zapytaj sprzedawcę</button>')],
                 ];
 
+                $dpRows = array_filter($dpRows, fn ($row) => $row[2] !== $em);
+
                 // Efficiency rows — card-eligible set. Napęd wypadł stąd bo ma
                 // teraz stałą komórkę w siatce wyżej (wg reference).
                 $emClass = \App\Helpers\CarLabels::emissionClass($car->emission_class);
@@ -1906,7 +1908,7 @@
                         <span class="cs-dp-ico" aria-hidden="true"><x-icon :name="$ico" size="22" :strokeWidth="1.8"/></span>
                         <span class="cs-dp-body">
                             <span class="cs-dp-lbl">{{ $label }}</span>
-                            <span class="cs-dp-val {{ $value === $em ? 'muted' : '' }}" title="{{ $value }}">{{ $value }}</span>
+                            <span class="cs-dp-val" title="{{ $value }}">{{ $value }}</span>
                         </span>
                     </div>
                 @endforeach
@@ -1952,8 +1954,8 @@
             ]],
             ['title' => 'Dokumenty i formalności', 'ico' => 'ph-fill:file-text', 'rows' => [
                 ['tabler:file-invoice', 'Forma sprzedaży',             $rowOk($car->taxation) ? $car->taxation : null],
-                ['tabler:file-percent', 'Kupujący nie płaci 2% PCC',   'Tak'],
-                ['file-text',           'Przygotowany do rejestracji', 'Tak'],
+                ['tabler:file-percent', 'Kupujący nie płaci 2% PCC',   $car->pcc_exempt === null ? null : ($car->pcc_exempt ? 'Tak' : 'Nie')],
+                ['file-text',           'Przygotowany do rejestracji', $car->registration_ready === null ? null : ($car->registration_ready ? 'Tak' : 'Nie')],
                 ['book-open',           'Książka serwisowa',           $bookSt3 ?: null],
             ]],
             ['title' => 'Serwis i przeglądy', 'ico' => 'ph-fill:wrench', 'rows' => [
@@ -1963,8 +1965,13 @@
                 ['file-text',      'Dokumentacja serwisowa', $svcDocs],
             ]],
         ];
+        $cards3 = collect($cards3)
+            ->map(fn ($card) => ['rows' => array_values(array_filter($card['rows'], fn ($row) => $row[2] !== null))] + $card)
+            ->filter(fn ($card) => $card['rows'])
+            ->values();
     @endphp
-    <div class="cs-info-3row" id="historia">
+    @if($cards3->isNotEmpty())
+    <div class="cs-info-3row{{ $cards3->count() < 3 ? ' cs-info-3row-auto' : '' }}" id="historia">
         @foreach($cards3 as $card3)
         <div class="cs-info-3card">
             <div class="cs-info-3card-head">
@@ -1977,7 +1984,7 @@
                 @foreach($card3['rows'] as [$ico3, $lbl3, $val3])
                 <div class="cs-info-3row-line">
                     <span class="lbl"><span class="lbl-ico" aria-hidden="true"><x-icon :name="$ico3" size="22"/></span>{{ $lbl3 }}</span>
-                    <span class="val {{ $val3 === null ? 'muted' : '' }}">{{ $val3 ?? '—' }}</span>
+                    <span class="val">{{ $val3 }}</span>
                 </div>
                 @endforeach
             </div>
@@ -1985,6 +1992,7 @@
         @endforeach
     </div>
     <p class="cs-info-3row-note">Informacje prezentujemy na podstawie posiadanych dokumentów i oględzin pojazdu.</p>
+    @endif
 
     {{-- =================== NAPĘD I SPALANIE ============================
          Single-card row matching Historia / Dokumenty / Serwisowanie style
@@ -2030,7 +2038,7 @@
         <div class="cs-data-header open"><h2><x-icon name="ph-fill:file-text" size="24"/>O tym samochodzie</h2></div>
         <div class="cs-opis">
             @foreach(preg_split('/\R{2,}/', trim($car->description)) as $akapit)
-                <p>{!! nl2br(e($akapit)) !!}</p>
+                <p>{!! preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', nl2br(e($akapit))) !!}</p>
             @endforeach
         </div>
     </div>
@@ -2118,7 +2126,7 @@
     @endif
 
     {{-- STAN WIZUALNY I ŚLADY EKSPLOATACJI --}}
-    @if($car->damages->count())
+    @if($car->has_certicheck && $car->damages->count())
     @php
         // Classify each damage into one of two reference categories. Severity drives it:
         // low or empty → 'minor' (filled orange dot · "Drobne ślady eksploatacji")
@@ -2630,7 +2638,7 @@
                             <span class="ico" aria-hidden="true">
                                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
                             </span>
-                            {{ $primarySet->rim ?: 'Brak informacji o felgach' }}
+                            {{ $primarySet->rimLabel() ?? 'Brak informacji o felgach' }}
                         </span>
                         <span class="cs-pt-tire-summary-right {{ $anyIssue ? 'warn' : '' }}">
                             <span class="ico" aria-hidden="true">

@@ -30,9 +30,9 @@ class EquipmentCatalog
      */
     public const CATEGORIES = [
         'safety'   => ['label' => 'Bezpieczeństwo',          'icon' => 'shield'],
-        'comfort'  => ['label' => 'Komfort / multimedia',    'icon' => 'tv'],
+        'comfort'  => ['label' => 'Komfort i multimedia',    'icon' => 'tv'],
         'exterior' => ['label' => 'Wyposażenie zewnętrzne',  'icon' => 'lightbulb'],
-        'interior' => ['label' => 'Wyposażenie wewnętrzne',  'icon' => 'armchair'],
+        'interior' => ['label' => 'Wyposażenie wnętrza',     'icon' => 'armchair'],
         'extra'    => ['label' => 'Dodatkowe',               'icon' => 'list-checks'],
     ];
 

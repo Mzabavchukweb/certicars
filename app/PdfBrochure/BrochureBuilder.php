@@ -268,9 +268,8 @@ final class BrochureBuilder
     }
 
     /**
-     * Formalities section. PCC / registration cost / transport are CertiCars
-     * standing offer terms — universally true for every CertiCars sale, so
-     * they're rendered unconditionally as policy lines.
+     * Formalities section. PCC and registration readiness come from the panel
+     * fields; registration cost / transport are CertiCars standing offer terms.
      *
      * What is NOT universally true (and therefore not hardcoded any more):
      *   - Akcyza: admin types it into the `taxation` field; if admin didn't
@@ -296,11 +295,11 @@ final class BrochureBuilder
 
         $this->kv($rows, 'Przegląd techniczny', TextSanitizer::clean($car->next_inspection));
 
+        if ($car->registration_ready !== null) $this->kv($rows, 'Przygotowany do rejestracji', $car->registration_ready ? 'Tak' : 'Nie');
+        if ($car->pcc_exempt !== null) $this->kv($rows, 'PCC 2%', $car->pcc_exempt ? 'Kupujący zwolniony' : 'Płaci kupujący');
+
         // CertiCars standing offer terms — every car gets these unless we
-        // change the business policy. Moving them to config would centralise
-        // but they're tied to legal copy that rarely changes.
-        $this->kv($rows, 'Przygotowany do rejestracji', 'Tak');
-        $this->kv($rows, 'PCC 2%', 'Kupujący zwolniony');
+        // change the business policy.
         $this->kv($rows, 'Koszt rejestracji', 'Po stronie kupującego');
         $this->kv($rows, 'Możliwość transportu', 'Dostępna po wcześniejszym ustaleniu');
 
@@ -457,7 +456,7 @@ final class BrochureBuilder
         foreach ($car->tireSets as $i => $set) {
             $titleParts = ['Komplet ' . ($set->set_number ?? ($i + 1))];
             $tireType   = TextSanitizer::clean($set->tire_type);
-            $rim        = TextSanitizer::clean($set->rim);
+            $rim        = TextSanitizer::clean($set->rimLabel());
             if ($tireType) $titleParts[] = $tireType;
             if ($rim)      $titleParts[] = $rim;
             $title = implode(' · ', $titleParts);

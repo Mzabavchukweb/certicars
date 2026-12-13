@@ -207,7 +207,7 @@ class AboutShowcase
             'mounted'  => (bool) $set->is_mounted,
             'rows'     => $rows,
             // 16" -> 16″ (znak cala jak w projekcie), sama wartość bez zmian
-            'rim'      => $set->rim ? preg_replace('/(\d)\s?"/u', '$1″', $set->rim) : null,
+            'rim'      => $set->rimLabel() ? preg_replace('/(\d)\s?"/u', '$1″', $set->rimLabel()) : null,
             'anyIssue' => $anyIssue,
         ];
     }
