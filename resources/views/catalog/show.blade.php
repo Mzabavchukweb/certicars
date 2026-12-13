@@ -2126,7 +2126,7 @@
     @endif
 
     {{-- STAN WIZUALNY I ŚLADY EKSPLOATACJI --}}
-    @if($car->has_certicheck && $car->damages->count())
+    @if($car->damages->count())
     @php
         // Classify each damage into one of two reference categories. Severity drives it:
         // low or empty → 'minor' (filled orange dot · "Drobne ślady eksploatacji")
